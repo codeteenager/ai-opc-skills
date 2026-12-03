@@ -1,0 +1,17 @@
+{
+  "name": "jacob-post-to-wechat-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@jsquash/webp": "^1.5.0",
+    "jimp": "^1.6.0"
+  },
+  "author": "Jiang Shuaijie (Jacob)",
+  "license": "MIT",
+  "homepage": "https://github.com/codeteenager/jacob-skills",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codeteenager/jacob-skills.git",
+    "directory": "skills/jacob-post-to-wechat/scripts"
+  }
+}

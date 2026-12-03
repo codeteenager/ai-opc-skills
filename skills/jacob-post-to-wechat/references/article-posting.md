@@ -1,0 +1,19 @@
+# Browser Article Drafts
+
+Use supplied literal text or existing HTML directly. No Markdown rendering, theme selection or citation conversion.
+
+```bash
+${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容" --author "作者" --summary "摘要"
+${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容" --image /path/image.png
+${BUN_X} {baseDir}/scripts/wechat-article.ts --html article.html --title "标题"
+```
+
+- `--content` and `--html` are mutually exclusive. Text input requires `--title`.
+- `--image` is repeatable with text input; images precede the literal body.
+- Existing HTML may provide `<title>` and author/description meta tags. Chrome renders the supplied HTML in a temporary tab; CDP copies the selected rich text and pastes it into the checked body editor. No Markdown conversion is performed.
+- HTML images carrying `data-local-path` are replaced at their existing position through image clipboard paste. Explicit `--image` files are also copied and pasted. Text never interprets Markdown image syntax.
+- This flow overwrites the system clipboard. Keep Chrome interactive and do not change the clipboard while it runs. Clipboard tools depend on the platform; see `scripts/copy-to-clipboard.ts`. Do not use global keystrokes as a fallback if editor focus cannot be verified.
+- `--profile <dir>`, `--account <alias>` and `--cdp-port <port>` control the Chrome session.
+- Article mode always saves a draft. `--submit` is a compatibility flag, not a preview switch.
+- The script verifies editor focus, checks that the title was not overwritten, and waits for a saved `appmsgid` before reporting success.
+- Image paste must increase the body image count before continuing; a failure stops the flow without saving.
