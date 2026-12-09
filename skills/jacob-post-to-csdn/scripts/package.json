@@ -1,0 +1,22 @@
+{
+  "name": "jacob-post-to-csdn-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "post": "tsx post-article.ts",
+    "check:env": "tsx check-environment.ts",
+    "check:login": "tsx check-login.ts",
+    "auth:export-state": "tsx export-storage-state.ts",
+    "test": "tsx --test *.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "gray-matter": "4.0.3",
+    "playwright": "1.58.2"
+  },
+  "devDependencies": {
+    "@types/node": "24.6.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}
