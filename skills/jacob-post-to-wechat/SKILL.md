@@ -94,10 +94,11 @@ Optional: `--author`, `--summary`, `--source-url`, repeatable `--image`, `--acco
 
 ```bash
 ${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容"
-${BUN_X} {baseDir}/scripts/wechat-article.ts --html article.html --title "标题"
+${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容" --cover cover.png
+${BUN_X} {baseDir}/scripts/wechat-article.ts --html article.html --title "标题" --cover cover.png
 ```
 
-Browser article mode always saves a draft. `--submit` is retained for compatibility, not a preview switch. Optional `--image` inserts images before literal text. See `references/article-posting.md` for profile and CDP options.
+Browser article mode always saves a draft. `--submit` is retained for compatibility, not a preview switch. Optional `--image` inserts images before literal text; optional `--cover <path>` uploads a local image as the article cover through the editor's image library, with the crop step confirmed automatically. See `references/article-posting.md` for profile and CDP options.
 
 Article HTML and images use the system clipboard; running this flow replaces its current contents. Keep Chrome interactive and avoid manual clipboard changes until pasting finishes. Pure text is still entered directly. Image-text mode uses its separate image upload flow.
 

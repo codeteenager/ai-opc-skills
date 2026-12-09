@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { setImmediate as immediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { pasteBodyImageFromClipboard } from "./wechat-article.ts";
+import type { CdpConnection, ChromeSession } from "./cdp.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,10 +39,41 @@ test("browser article reuses the selected account Chrome profile before launchin
   assert.match(articleScript, /await findExistingChromeDebugPort\(profileDir\)/);
 });
 
-test("browser article inserts inline images through checked clipboard paste", () => {
-  assert.match(articleScript, /await copyImageToClipboard\(img\.localPath\)/);
-  assert.match(articleScript, /prepareEditorPasteTarget\(session, 'inline image paste'\)/);
-  assert.doesNotMatch(articleScript, /DOM\.setFileInputFiles|uploadImageThroughFileInput/);
+test("browser article inserts body images through checked clipboard paste and verifies image count", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const calls: string[] = [];
+  let imageCount = 0;
+  const cdp = {
+    async send(method: string, params: Record<string, unknown>, settings?: { sessionId?: string }) {
+      calls.push(method);
+      if (method === "Runtime.evaluate") {
+        const expression = String(params.expression);
+        return { result: { value: expression.includes("ProseMirror-separator") ? imageCount : true } };
+      }
+      if (method === "Input.dispatchKeyEvent") {
+        assert.equal(settings?.sessionId, "body-session");
+        assert.equal(params.key, "v");
+        if (params.type === "keyDown") {
+          assert.deepEqual(params.commands, ["paste"]);
+          imageCount += 1;
+        }
+      }
+      return {};
+    },
+  } as unknown as CdpConnection;
+  const session: ChromeSession = { cdp, targetId: "editor", sessionId: "body-session" };
+  let done = false;
+  const task = pasteBodyImageFromClipboard(session, "body image").finally(() => { done = true; });
+  for (let tick = 0; tick < 20 && !done; tick += 1) {
+    await immediate();
+    t.mock.timers.tick(500);
+  }
+  assert.ok(done);
+  await task;
+  assert.equal(imageCount, 1);
+  assert.equal(calls.filter(method => method === "Input.dispatchKeyEvent").length, 2);
+  assert.equal(calls.includes("DOM.setFileInputFiles"), false);
+  assert.ok(calls.indexOf("Runtime.evaluate") < calls.indexOf("Input.dispatchKeyEvent"));
 });
 
 test("browser article waits for pasted images before continuing", () => {
