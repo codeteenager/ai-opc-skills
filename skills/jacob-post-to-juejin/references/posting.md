@@ -1,26 +1,26 @@
 # 掘金文章草稿
 
-## CLI
+## 参数
 
-```bash
-node --import "$SKILL_DIR/scripts/node_modules/tsx/dist/loader.mjs" \
-  "$SKILL_DIR/scripts/post-article.ts" \
-  --file /absolute/path/article.md --title "文章标题" \
-  --tags "技术,前端" --state /absolute/path/storageState.json --draft
-```
+主入口 `scripts/post-article.ts`：
 
-通用参数：`--file`（必需）、`--title`、`--tags`（逗号分隔）、`--cover`（本地文件）、`--state` 或 `--cookie`、`--headful`、`--timeout`（正整数毫秒，默认 45000）、`--draft`、`--dry-run`、`--output`（结果 JSON 文件路径）。未知参数报错。`--output` 不覆盖已有文件；`--dry-run` 只向 stdout 输出预览，不写结果文件。超时为单次浏览器操作/响应等待上限，不是整个流程的总时限。
+- `--file`：必需，Markdown 文件路径；`--title`：覆盖标题。
+- `--state` / `--cookie`：互斥；缺少默认状态可扫码，显式路径损坏直接报错。
+- `--draft`：保存草稿；`--publish` 被拒绝。
+- `--dry-run`：本地预览，只输出 stdout，不读取登录态、不启动浏览器、不写文件。
+- `--output`：结果 JSON 新文件路径，不覆盖已有文件。
+- `--timeout`：正整数毫秒，默认 45000，用于单次操作和最终读回等待；不表示整个流程的总时限。
+- `--login-timeout`：整体扫码等待，默认 180000 毫秒。
+- `--qr-output`：第一版二维码的新文件路径，后续版本增加序号，结束后均清理。
+- `--headful`：仅用户明确要求的文章调试，正常流程保持无头。
 
-掘金：`--column`、`--visibility`。标签最多尝试前 5 个；专栏、可见性和封面取决于编辑器当前提供的控件。返回的 `appliedTags/appliedColumn/appliedCover` 仅描述 UI 操作结果，不证明各字段已落库。
+旧参数 `--tags`、`--column`、`--cover`、`--visibility` 仍可读取，但**不执行自动设置**，仅在结果中提示手动补充；标签参数为逗号分隔。未知参数报错。旧的独立 manifest 准备流程已移除，统一使用 `post-article.ts --dry-run`。
 
 ## Markdown 输入
 
 ```markdown
 ---
 title: 示例文章
-tags: [技术, 前端]
-cover: ./cover.png
-column: 我的专栏
 ---
 # 示例文章
 
@@ -29,16 +29,30 @@ column: 我的专栏
 ![示例图](./images/example.png)
 ```
 
-标题优先级：CLI > frontmatter > 首个 H1/H2。缺少标题或正文则报错。
-仅移除与最终标题相同的**正文开头 H1**；保留内文同名标题。去除 frontmatter 和首尾空白，不改写正文内容。
+标题优先级：CLI > frontmatter > 首个 H1/H2；缺少标题或正文报错。只移除与最终标题相同的正文开头 H1，保留内文同名标题；去除 frontmatter 和首尾空白，不改写正文。
 
-封面支持 frontmatter 的 `cover/coverImage/featureImage/image`；也兼容 `<!-- cover_path: ./cover.png -->`。CLI 封面路径相对当前工作目录，文章中封面和正文图片路径相对文章所在目录。封面只接受本地文件，网络 URL 不当作文件下载。
+兼容读取 `tags/column/visibility` 和本地封面 `cover/coverImage/featureImage/image`、`<!-- cover_path: ... -->`，不自动应用。CLI 封面路径相对工作目录，文章内路径相对文章目录；未使用的封面不下载、不上传。
 
-正文图片只处理普通 `![说明](./image.png)` 语法；HTTP(S)/data 图片链接保留，不主动下载。带标题、空格、嵌套括号或引用式图片不保证自动处理，建议先使用简单路径。上传后的远程 URL 只用于送入平台的正文，原 Markdown 文件不会被覆盖。文件不存在/上传失败将产生警告，草稿可能仍保留无法访问的本地链接；必须在结果中提示。
+## 正文与图片
 
-## 成功判定与限制
+正文使用 CodeMirror `setValue/getValue` 或明确的 Markdown textarea，写入后立即核对；不在部分写入失败后继续键盘追加。长 textarea 内容使用显式全选范围，避免依赖宿主系统快捷键。
 
-保存需要匹配目标平台草稿保存接口的 HTTP 成功响应和业务成功字段。页面改版或接口变化会返回未确认/错误，不自动扩大为正式发布。
-掘金匹配 `content_api/v*/article_draft/create|update` 与 `err_no: 0`。
+图片通过 Markdown AST 识别，支持行内/引用式图片，忽略代码与注释。HTTP(S)/data 链接保留，不下载；本地路径相对文章目录。只上传支持扩展名的真实文件，不覆盖原 Markdown。
 
-草稿流程仍需线上实测。发生超时先查草稿箱，再决定是否重新保存；不要自动批量重试。
+仅使用唯一可识别的正文文件输入框；不猜测多个上传控件。一次只允许一个上传，依据编辑前/上传前请求基线、目标域名、POST、HTTP 状态和唯一有效 Uri 确认结果。超时/异常停止后续上传，避免迟到响应与下一张图错配；同一文件成功后复用远程链接。
+
+缺失文件、无上传控件或未确认的图片保留原链接并产生警告。即使草稿已读回成功，也可能仍有本地链接，必须人工补充。读回验证图片节点和链接，不等同于远程图片像素/可访问性验证。
+
+## 保存与读回核验
+
+编辑前建立请求基线，包含填写过程中的自动保存；响应仅作为辅助证据。目标保存接口为掘金 `content_api/v*/article_draft/create|update`，要求 HTTP 2xx 和 `err_no: 0`。有明确保存草稿按钮时最多点击一次，没有按钮时等待自动保存，不操作“发布”按钮。
+
+最终在独立无头 session 验证同一账号，只读打开 `https://juejin.cn/editor/drafts/<ID>`，核对标题、完整正文与最终上传链接。加载或保存尚未完成时，可以在时限内重复读取同一草稿，禁止重新创建或填写。正文比较只归一化换行符，不忽略空白、段落或图片差异。
+
+`success` 仅在新 session 读回一致且没有核验错误时为 true。结果中的 `verification` 包含：
+
+- `checkedInFreshSession`、`titleMatches`、`bodyMatches`
+- `saveResponseObserved`：是否捕获草稿保存成功响应；没有响应但读回一致仍可成功
+- `imageCount`、`localImageCount`：读回正文图片数量和剩余本地链接数量
+
+`articleUrl/editorUrl` 是草稿编辑链接，不是公开文章链接。`appliedTags` 固定为空，元数据未设置时有明确警告。正文未读回一致时退出码 2，先检查草稿箱，获得用户确认后才决定是否再次提交。

@@ -1,8 +1,7 @@
 import fs from "node:fs";
-import type { Cookie, BrowserContext, BrowserContextOptions } from "playwright";
-import { chromium } from "playwright";
+import { createBrowser } from "./agent-browser.js";
+import type { Cookie, StorageState } from "./agent-browser.js";
 import type { AuthFileRef } from "./types.js";
-type StorageState = Exclude<BrowserContextOptions["storageState"], string | undefined>;
 export function normalizeCookie(value: unknown): Cookie {
   if (!value || typeof value !== "object") throw new Error("Cookie 格式错误");
   const c = value as Record<string, unknown>;
@@ -23,11 +22,6 @@ export function loadAuthState(auth: AuthFileRef): StorageState {
   const state = parsed as StorageState;
   return { cookies: state.cookies.map(normalizeCookie), origins: state.origins ?? [] };
 }
-export async function createContext(auth: AuthFileRef, headless: boolean): Promise<{ browser: Awaited<ReturnType<typeof chromium.launch>>; context: BrowserContext }> {
-  const storageState = loadAuthState(auth); // Validate before launching a browser.
-  const browser = await chromium.launch({ headless });
-  try {
-    const context = await browser.newContext({ storageState, locale: "zh-CN", timezoneId: "Asia/Shanghai", viewport: { width: 1440, height: 960 } });
-    return { browser, context };
-  } catch (error) { await browser.close(); throw error; }
+export async function createContext(auth: AuthFileRef | undefined, headless: boolean) {
+  return createBrowser(auth ? loadAuthState(auth) : undefined, headless);
 }

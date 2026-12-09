@@ -1,341 +1,161 @@
-import fs from "node:fs";
 import path from "node:path";
-import type { Locator, Page } from "playwright";
+import type { Locator, Page } from "./agent-browser.js";
 import { createContext } from "./auth.js";
-import { extractArticleIdFromUrl, JUEJIN_EDITOR_URL } from "./common.js";
-import { isDraftSaveResponse } from "./evidence.js";
+import { inspectImages, rewriteImages, replaceImageDestination } from "./images.js";
+import { confirmDraft, clickSaveDraft, waitForEditor } from "./draft.js";
+import { ensureAuthenticated, saveVerifiedState, stateOutputPath, fileFingerprint, emitQr, emitLoginProgress, watchLoginSignals } from "./login.js";
+import { extractArticleIdFromUrl, CREATOR_HOME_URL, JUEJIN_EDITOR_URL, metadataWarnings } from "./common.js";
+import { uploadedImageUri, isImageUploadUrl } from "./evidence.js";
 import type { ArticleInput, AuthFileRef, PostMode, PublishResult } from "./types.js";
 interface PublishOptions {
-  authFile: AuthFileRef; article: ArticleInput; timeoutMs: number; headless: boolean; mode: PostMode;
+  authFile?: AuthFileRef; article: ArticleInput; timeoutMs: number; headless: boolean; mode: PostMode;
+  loginTimeoutMs?: number; qrOutputPath?: string;
 }
 
 async function firstVisible(locators: Locator[]): Promise<Locator | null> {
   for (const locator of locators) {
-    if (await locator.count() > 0 && await locator.first().isVisible().catch(() => false)) {
-      return locator.first();
-    }
+    if (await locator.count() > 0 && await locator.first().isVisible()) return locator.first();
   }
   return null;
 }
 
-async function fillTitle(page: Page, title: string): Promise<void> {
+export async function fillTitle(page: Page, title: string): Promise<void> {
   const locator = await firstVisible([
     page.getByPlaceholder(/标题/),
     page.locator('input[placeholder*="标题"]'),
     page.locator('textarea[placeholder*="标题"]'),
-    page.locator('[contenteditable="true"]').filter({ hasText: /^$/ }).first(),
   ]);
-  if (!locator) throw new Error("Unable to locate title input in Juejin editor");
-  await locator.click();
-  await locator.fill("").catch(() => undefined);
-  await locator.press("ControlOrMeta+A").catch(() => undefined);
-  await locator.type(title, { delay: 10 });
+  if (!locator) throw new Error("未定位到掘金标题输入框");
+  await locator.evaluate(e => e.setAttribute("data-jacob-article-title", "true"));
+  await locator.fill(title);
+  if (await locator.evaluate(e => (e as HTMLInputElement).value) !== title) throw new Error("标题填写后核对失败，停止操作");
 }
 
-async function fillBody(page: Page, content: string): Promise<void> {
-  const codeMirror = page.locator(".CodeMirror").first();
-  if (await codeMirror.count() > 0 && await codeMirror.isVisible().catch(() => false)) {
-    const applied = await codeMirror.evaluate((element, nextContent) => {
-      const host = element as HTMLElement & {
-        CodeMirror?: {
-          setValue: (value: string) => void;
-          focus: () => void;
-        };
-      };
-      if (!host.CodeMirror) return false;
-      host.CodeMirror.setValue(String(nextContent));
-      host.CodeMirror.focus();
-      return true;
-    }, content).catch(() => false);
-
-    if (applied) {
-      return;
-    }
-
-    await codeMirror.click().catch(() => undefined);
-    const mirrorTextarea = page.locator(".CodeMirror textarea").first();
-    if (await mirrorTextarea.count() > 0) {
-      await mirrorTextarea.click().catch(() => undefined);
-      await page.keyboard.press("ControlOrMeta+A").catch(() => undefined);
-      await page.keyboard.insertText(content);
-      return;
-    }
+export async function fillBody(page: Page, content: string): Promise<void> {
+  const mirror = page.locator(".CodeMirror").first();
+  if (await mirror.count() > 0 && await mirror.isVisible()) {
+    // Never fall back to appending text after a partially successful setValue.
+    await mirror.evaluate((element, value) => {
+      const host = element as HTMLElement & { CodeMirror?: { setValue: (text: string) => void; getValue: () => string } };
+      const editor = host.CodeMirror;
+      if (!editor?.setValue || !editor.getValue) throw new Error("CodeMirror 未就绪或不支持正文核对");
+      const normalized = (text: string) => text.replace(/\r\n?/g, "\n");
+      if (normalized(editor.getValue()) !== normalized(value)) editor.setValue(value);
+      if (normalized(editor.getValue()) !== normalized(value)) throw new Error("CodeMirror 正文写入后核对失败");
+    }, content);
+    return;
   }
-
   const locator = await firstVisible([
     page.locator('textarea[data-testid="markdown-editor"]'),
-    page.locator("textarea").filter({ hasNotText: /标题/ }).first(),
-    page.locator('.ProseMirror[contenteditable="true"]'),
-    page.locator('[contenteditable="true"]').nth(1),
+    page.locator("textarea:not([data-jacob-article-title]):not([placeholder*='标题'])"),
   ]);
-  if (!locator) throw new Error("Unable to locate article body editor in Juejin editor");
-
-  try {
-    await locator.fill(content);
-    return;
-  } catch {
-    await locator.click();
-    await locator.press("ControlOrMeta+A").catch(() => undefined);
-    await page.keyboard.insertText(content);
-  }
+  if (!locator) throw new Error("未定位到可核对的 Markdown 正文编辑器，停止操作");
+  await locator.fill(content);
+  if (await locator.evaluate(e => (e as HTMLTextAreaElement).value) !== content) throw new Error("正文填写后核对失败，停止操作");
 }
 
-async function chooseSuggestion(page: Page, input: Locator, value: string, timeoutMs: number): Promise<boolean> {
-  await input.click();
-  await input.fill("").catch(() => undefined);
-  await input.type(value, { delay: 20 });
-  const suggestion = page.getByText(value, { exact: false }).first();
-  if (await suggestion.isVisible({ timeout: Math.min(timeoutMs, 3_000) }).catch(() => false)) {
-    await suggestion.click().catch(() => undefined);
-    return true;
-  }
-  await page.keyboard.press("Enter").catch(() => undefined);
-  return true;
-}
-
-async function applyTags(page: Page, tags: string[], timeoutMs: number): Promise<string[]> {
-  if (tags.length === 0) return [];
-  const indexedInput = page.locator("input.byte-select__input").first();
-  if (await indexedInput.count() > 0 && await indexedInput.isVisible().catch(() => false)) {
-    const applied: string[] = [];
-    for (const tag of tags.slice(0, 5)) {
-      if (await chooseSuggestion(page, indexedInput, tag, timeoutMs)) {
-        applied.push(tag);
-      }
-    }
-    if (applied.length > 0) return applied;
-  }
-
-  const trigger = await firstVisible([
-    page.getByText(/标签/),
-    page.getByRole("button", { name: /标签/ }),
-    page.locator('input[placeholder*="标签"]'),
-  ]);
-  if (!trigger) return [];
-
-  const applied: string[] = [];
-  if ((await trigger.evaluate((element) => element.tagName)).toLowerCase() !== "input") {
-    await trigger.click().catch(() => undefined);
-  }
-
-  const input = await firstVisible([
-    page.locator('input[placeholder*="标签"]'),
-    page.locator('input[placeholder*="添加标签"]'),
-    page.locator('input[type="text"]').last(),
-  ]);
-  if (!input) return applied;
-
-  for (const tag of tags.slice(0, 5)) {
-    if (await chooseSuggestion(page, input, tag, timeoutMs)) {
-      applied.push(tag);
-    }
-  }
-  return applied;
-}
-
-async function applyColumn(page: Page, column: string | undefined, timeoutMs: number): Promise<string | undefined> {
-  if (!column) return undefined;
-  const indexedInput = page.locator("input.byte-select__input").nth(1);
-  if (await indexedInput.count() > 0 && await indexedInput.isVisible().catch(() => false)) {
-    await chooseSuggestion(page, indexedInput, column, timeoutMs);
-    return column;
-  }
-
-  const trigger = await firstVisible([
-    page.getByText(/专栏/),
-    page.getByRole("button", { name: /专栏/ }),
-    page.locator('input[placeholder*="专栏"]'),
-  ]);
-  if (!trigger) return undefined;
-  if ((await trigger.evaluate((element) => element.tagName)).toLowerCase() !== "input") {
-    await trigger.click().catch(() => undefined);
-  }
-  const input = await firstVisible([
-    page.locator('input[placeholder*="专栏"]'),
-    page.locator('input[placeholder*="搜索专栏"]'),
-    page.locator('input[type="text"]').last(),
-  ]);
-  if (!input) return undefined;
-  await chooseSuggestion(page, input, column, timeoutMs);
-  return column;
-}
-
-async function applyCover(page: Page, coverPath: string | undefined): Promise<string | undefined> {
-  if (!coverPath) return undefined;
-  const input = page.locator('input[type="file"]').first();
-  if (await input.count() === 0) return undefined;
-  try { await input.setInputFiles(coverPath); return coverPath; } catch { return undefined; }
-}
-
-async function applyVisibility(page: Page, visibility: string | undefined): Promise<string | undefined> {
-  if (!visibility) return undefined;
-  const trigger = await firstVisible([
-    page.getByText(/可见性|权限|访问范围/),
-    page.getByRole("button", { name: /可见性|权限|访问范围/ }),
-  ]);
-  if (!trigger) return undefined;
-  await trigger.click().catch(() => undefined);
-  const option = page.getByText(visibility, { exact: false }).first();
-  if (await option.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    await option.click().catch(() => undefined);
-    return visibility;
-  }
-  return undefined;
-}
-
-export async function clickSaveDraft(page: Page, timeoutMs: number): Promise<boolean> {
-  const button = await firstVisible([
-    page.getByRole("button", { name: /^(保存草稿|保存为草稿)$/ }),
-    page.locator("button, a").filter({ hasText: /^(保存草稿|保存为草稿)$/ }),
-  ]);
-  if (!button) return false;
-  // Attach before clicking: a fast response must not be missed.
-  const saved = page.waitForResponse(async response => {
-    if (response.request().method() !== "POST") return false;
-    return isDraftSaveResponse(response.url(), response.status(), await response.json().catch(() => null));
-  }, { timeout: timeoutMs }).then(() => true).catch(() => false);
-  await button.click();
-  return saved;
-}
-
-async function uploadImagesInMarkdown(
-  page: Page,
-  markdown: string,
-  baseDir: string,
-  timeoutMs: number
-): Promise<{ markdown: string; warnings: string[] }> {
-  const warnings: string[] = [];
-  let updatedMarkdown = markdown;
-
-  const imgRegex = /!\[([^\]]*)\]\(([^)]+)\)/g;
-  const matches = [...markdown.matchAll(imgRegex)];
-
-  if (matches.length === 0) {
+export async function uploadImagesInMarkdown(page: Page, markdown: string, baseDir: string, timeoutMs: number) {
+  const images = inspectImages(markdown, baseDir);
+  const warnings = images.filter(image => image.warning).map(image => `${image.url}: ${image.warning}`);
+  const matches = images.filter(image => image.kind === "local" && !image.warning);
+  const replacements: Array<{ range: Array<number | undefined>; value: string }> = [];
+  const uploaded = new Map<string, string>();
+  if (!matches.length) return { markdown, warnings };
+  // Do not guess which input is the body uploader when multiple candidates exist.
+  const candidates = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLInputElement>('input[type="file"]'))
+    .map((element, index) => ({ element, index }))
+    .filter(({ element }) => !element.disabled && (!element.accept || /image|\.png|\.jpe?g|\.webp/i.test(element.accept))
+      && !/封面|cover/i.test([element.getAttribute("aria-label"), element.name, element.id].join(" ")))
+    .map(({ index }) => index));
+  if (candidates.length !== 1) {
+    warnings.push("正文图片上传控件缺失或不唯一，未猜测上传目标；本地图片链接需手动处理。");
     return { markdown, warnings };
   }
-
-  const uploadedUrls = new Map<string, string>();
-  const fileInput = page.locator("input[type='file'][accept*='image'], input[type='file']").first();
-  const hasInput = await fileInput.count().then(c => c > 0).catch(() => false);
-
-  if (!hasInput) {
-    warnings.push("未定位到图片上传控件，无法上传本地图片。");
-    return { markdown, warnings };
+  const input = page.locator('input[type="file"]').nth(candidates[0]);
+  for (const image of matches) {
+    const file = image.localPath!;
+    let remote = uploaded.get(file);
+    if (!remote) {
+      const controller = new AbortController();
+      try {
+        // One outstanding upload at a time. An ambiguous result stops ALL remaining uploads.
+        const baseline = await page.responseBaseline();
+        const responsePromise = page.waitForResponse(async response =>
+          !!uploadedImageUri(response.url(), response.status(), await response.json().catch(() => null)),
+        { timeout: Math.min(timeoutMs, 15000), baseline, signal: controller.signal,
+          filter: response => response.request().method() === "POST" && isImageUploadUrl(response.url()) });
+        // Ensure a rejected wait cannot escape if the upload command itself fails.
+        const pending = responsePromise.then(response => ({ response }), error => ({ error }));
+        await input.setInputFiles(file);
+        const result = await pending;
+        if (!("response" in result)) throw new Error("图片上传响应未确认");
+        const uri = uploadedImageUri(result.response.url(), result.response.status(), await result.response.json());
+        if (!uri) throw new Error("图片上传返回了无效的结果");
+        remote = `https://p3-juejin.byteimg.com/${uri}~tplv-k3u1n-jj-mark:0:0:0:0:q75.image`;
+        uploaded.set(file, remote);
+      } catch {
+        warnings.push(`图片上传未确认：${path.basename(file)}；已停止后续上传，避免迟到响应错配，不自动重试。`);
+        break;
+      } finally { controller.abort(); }
+    }
+    const original = markdown.slice(image.sourceRange[0], image.sourceRange[1]);
+    // Change only the destination of inline images; keep their alt text and title intact.
+    const value = image.reference
+      ? `![${(image.alt || "").replace(/[\\[\]]/g, "\\$&")}](${remote}${image.title ? ` "${image.title.replace(/["\\]/g, "\\$&")}"` : ""})`
+      : replaceImageDestination(original, remote);
+    if (value === original) throw new Error("图片 AST 节点替换失败，停止操作");
+    replacements.push({ range: image.sourceRange, value });
   }
-
-  for (const match of matches) {
-    const [fullMatch, altText, localPath] = match;
-
-    if (localPath.startsWith("http://") || localPath.startsWith("https://") || localPath.startsWith("data:")) {
-      continue;
-    }
-
-    const resolvedPath = path.resolve(baseDir, localPath);
-    if (!fs.existsSync(resolvedPath)) {
-      warnings.push(`本地图片不存在，跳过上传: ${resolvedPath}`);
-      continue;
-    }
-
-    if (uploadedUrls.has(resolvedPath)) {
-      const remoteUrl = uploadedUrls.get(resolvedPath)!;
-      updatedMarkdown = updatedMarkdown.replace(fullMatch, `![${altText}](${remoteUrl})`);
-      continue;
-    }
-
-    try {
-      const responsePromise = page.waitForResponse(async (res) => {
-        if (res.request().method() !== "POST") return false;
-        const url = res.url();
-        if (url.includes("bytedanceapi.com") || (url.includes("upload") && url.includes("image"))) {
-          try {
-            const json = await res.json();
-            if (json.Result && Array.isArray(json.Result.Results) && json.Result.Results[0]?.Uri) {
-              return true;
-            }
-          } catch(e) { }
-        }
-        return false;
-      }, { timeout: Math.min(timeoutMs, 15_000) }).catch(() => null);
-
-      await fileInput.setInputFiles(resolvedPath);
-
-      const response = await responsePromise;
-      if (!response) throw new Error("图片上传未确认");
-      const json = await response.json();
-      const uri = json.Result.Results[0].Uri;
-      const remoteUrl = `https://p3-juejin.byteimg.com/${uri}~tplv-k3u1n-jj-mark:0:0:0:0:q75.image`;
-
-      uploadedUrls.set(resolvedPath, remoteUrl);
-      updatedMarkdown = updatedMarkdown.replace(fullMatch, `![${altText}](${remoteUrl})`);
-
-      await page.waitForTimeout(500);
-
-    } catch (e) {
-      warnings.push(`图片上传失败 ${localPath}: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  }
-
-  return { markdown: updatedMarkdown, warnings };
+  return { markdown: rewriteImages(markdown, replacements), warnings };
 }
 
 export async function postArticle(options: PublishOptions): Promise<PublishResult> {
+  const stateOutput = stateOutputPath(options.authFile);
+  const expectedState = fileFingerprint(stateOutput);
   const { browser, context } = await createContext(options.authFile, options.headless);
+  const unwatch = watchLoginSignals(browser);
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(options.timeoutMs);
-
+    await page.goto(CREATOR_HOME_URL, { waitUntil: "domcontentloaded", timeout: options.timeoutMs });
+    const login = await ensureAuthenticated(page, {
+      timeoutMs: options.timeoutMs, loginTimeoutMs: options.loginTimeoutMs,
+      qrOutputPath: options.qrOutputPath, onQr: emitQr, onProgress: emitLoginProgress,
+    });
+    if (login.loginPerformed) await saveVerifiedState(context, login.userId, stateOutput, expectedState, options.timeoutMs);
     await page.goto(JUEJIN_EDITOR_URL, { waitUntil: "domcontentloaded", timeout: options.timeoutMs });
-    await page.waitForLoadState("networkidle", { timeout: options.timeoutMs }).catch(() => undefined);
-    await page.waitForTimeout(2_000);
-
-    if (page.url().toLowerCase().includes("login") || page.url().toLowerCase().includes("passport")) {
-      throw new Error(`Editor redirected to login: ${page.url()}`);
+    const editorLocation = new URL(page.url());
+    if (editorLocation.protocol !== "https:" || editorLocation.hostname !== "juejin.cn"
+      || !/^\/editor\/drafts\/(?:new|[1-9]\d*)$/.test(editorLocation.pathname)) {
+      throw new Error("编辑器重定向到非预期页面，未填写或上传文章");
     }
-
+    await waitForEditor(page, options.timeoutMs);
+    // Observe before title/image/body changes, not just before the optional save click.
+    const baseline = await page.responseBaseline().catch(() => undefined);
     await fillTitle(page, options.article.title);
-
-    const baseDir = path.dirname(options.article.filePath);
-    const { markdown: updatedContent, warnings } = await uploadImagesInMarkdown(
-      page,
-      options.article.content,
-      baseDir,
-      options.timeoutMs
-    );
-
-    await fillBody(page, updatedContent);
-    const appliedTags = await applyTags(page, options.article.tags, options.timeoutMs);
-    const appliedColumn = await applyColumn(page, options.article.column, options.timeoutMs);
-    const appliedCover = await applyCover(page, options.article.cover);
-    const appliedVisibility = await applyVisibility(page, options.article.visibility);
-
-    if (options.article.tags.length && !appliedTags.length) warnings.push("未找到标签控件，需手动补充标签。");
-    if (options.article.column && !appliedColumn) warnings.push("专栏未自动设置。");
-    if (options.article.cover && !appliedCover) warnings.push("封面未自动设置。");
-    if (options.article.visibility && !appliedVisibility) warnings.push("可见性未自动设置。");
-    const ok = await clickSaveDraft(page, options.timeoutMs);
-    if (!ok) warnings.push("未确认草稿保存成功；请先检查草稿箱，不自动重试。");
-
-    await page.waitForTimeout(2_000);
-    const articleUrl = page.url() === JUEJIN_EDITOR_URL ? undefined : page.url();
-    const result: PublishResult = {
-      mode: "draft",
-      success: ok,
-      title: options.article.title,
-      articleUrl,
-      articleId: articleUrl ? extractArticleIdFromUrl(articleUrl) : undefined,
-      editorUrl: page.url(),
-      appliedTags,
-      appliedColumn,
-      appliedCover,
-      visibility: appliedVisibility,
-      message: ok ? "草稿保存接口已确认成功（未正式发布）" : "未收到明确的草稿保存成功响应",
-      warnings: warnings.length > 0 ? warnings : undefined,
+    const { markdown, warnings } = await uploadImagesInMarkdown(page, options.article.content,
+      path.dirname(options.article.filePath), options.timeoutMs);
+    await fillBody(page, markdown);
+    if (!baseline) warnings.push("保存响应捕获不可用，将以独立 session 的草稿读回核验为准。");
+    warnings.push(...metadataWarnings(options.article));
+    try { await clickSaveDraft(page); }
+    catch { warnings.push("保存按钮操作结果不明确，未重复点击，将读回同一草稿核验。"); }
+    const confirmed = await confirmDraft(page, context, login.userId, { title: options.article.title, body: markdown },
+      baseline, options.timeoutMs);
+    const v = confirmed.verification;
+    const success = v.checkedInFreshSession && v.titleMatches && v.bodyMatches && !confirmed.message;
+    if (!success) warnings.push("草稿保存未确认；先检查草稿箱，不自动重新提交。");
+    if (v.localImageCount) warnings.push(`读回正文仍有 ${v.localImageCount} 个本地图片链接，需手动处理。`);
+    return {
+      mode: "draft", success, title: options.article.title,
+      articleUrl: confirmed.editorUrl, editorUrl: confirmed.editorUrl || page.url(),
+      articleId: confirmed.editorUrl ? extractArticleIdFromUrl(confirmed.editorUrl) : undefined,
+      appliedTags: [], verification: v,
+      message: success ? "草稿已在新无头 session 中读回核验，标题和正文一致（未正式发布）" : confirmed.message,
+      warnings: warnings.length ? warnings : undefined,
     };
-
-    return result;
   } finally {
-    await context.close().catch(() => undefined);
+    unwatch();
     await browser.close().catch(() => undefined);
   }
 }
-
