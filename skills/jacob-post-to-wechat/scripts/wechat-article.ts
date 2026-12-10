@@ -1172,7 +1172,12 @@ async function main(): Promise<void> {
   await postArticle({ title: title || '', content, htmlFile, author, summary, images, cover, submit, profileDir, cdpPort });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+function isDirectExecution(): boolean {
+  try {
+    return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch { return false; }
+}
+if (isDirectExecution()) {
   await main().then(() => {
     process.exit(0);
   }).catch((err) => {

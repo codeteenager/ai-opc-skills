@@ -1,6 +1,20 @@
 ---
 name: jacob-post-to-jike
+display_name: "Jacob 即刻发布助手"
+display_name_en: "Jacob Jike Publisher"
 description: 使用浏览器发布即刻（Jike）文字动态，支持用户提供的 Emoji、换行、链接和话题。用户要求“发到即刻”“即刻发帖”“post to jike”时使用。不用于公众号发布或自动生成帖子。
+description_zh: "通过可用浏览器工具发布用户确认的即刻文字动态，保留原文并核验发布结果。"
+description_en: "Publish user-approved text posts to Jike through an available browser tool, preserving the text and verifying the result."
+version: "1.0.0"
+author: "Jiang Shuaijie (Jacob)"
+examples_zh:
+  - "把这段已确认的文字原样发到我的即刻账号。"
+  - "登录即刻，给我当前有效的扫码二维码。"
+  - "检查刚才那条即刻动态是否发布成功，先不要重发。"
+examples_en:
+  - "Publish this approved text unchanged to my Jike account."
+  - "Show the current QR code so I can log in to Jike."
+  - "Check whether the last Jike post succeeded without sending it again."
 metadata:
   author: Jacob (Jiang Shuaijie)
   maintainer: codeteenager
@@ -10,6 +24,10 @@ metadata:
 # Jacob Post to Jike
 
 通过当前可用的浏览器工具，在用户登录的即刻账号中发布用户明确授权的文字动态。本 skill 不依赖专用托管浏览器 Profile、API 密钥或独立发帖脚本。
+
+## 宿主能力
+
+在 WorkBuddy 或其他宿主中，先确认真实浏览器控制工具和连接可用；Bash 本身不等同于浏览器控制能力。本 skill 不假设固定工具名，也不安装扩展或切换浏览器来绕过缺少的条件。没有可用浏览器工具时明确说明并停止。
 
 ## 内容与账号
 
@@ -31,7 +49,7 @@ metadata:
 ## 扫码登录
 
 - 在登录页获取当前二维码截图，保存到工具允许的本地位置。
-- 在回复中用绝对路径图片嵌入展示二维码，例如 `![即刻登录二维码](/absolute/path/jike-login-qr.png)`；不要只说“二维码已显示”而未提供可见图片。
+- 优先用宿主图片展示能力提供二维码；支持本地 Markdown 图片时使用绝对路径，例如 `![即刻登录二维码](/absolute/path/jike-login-qr.png)`。无法内嵌时提供可访问的文件/附件，不只说“二维码已显示”。
 - 使用浏览器工具的人工接管功能（若提供）让用户完成即刻 App 扫码和手机确认。
 - 用户要求刷新时重新获取二维码，使用新的图片文件名，避免展示缓存的旧图片。
 - 用户回复已登录后，重新读取页面确认登录已完成，不能仅根据用户回复认定浏览器会话已更新。

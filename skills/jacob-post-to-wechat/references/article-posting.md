@@ -1,11 +1,12 @@
 # Browser Article Drafts
 
 Use supplied literal text or existing HTML directly. No Markdown rendering, theme selection or citation conversion.
+Set `SKILL_DIR` to the actual installed skill directory in each Bash call, as described in SKILL.md.
 
 ```bash
-${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容" --author "作者" --summary "摘要"
-${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容" --image /path/image.png
-${BUN_X} {baseDir}/scripts/wechat-article.ts --html article.html --title "标题" --cover /path/cover.png
+bun "$SKILL_DIR/scripts/wechat-article.ts" --title "标题" --content "原文内容" --author "作者" --summary "摘要"
+bun "$SKILL_DIR/scripts/wechat-article.ts" --title "标题" --content "原文内容" --image /path/image.png
+bun "$SKILL_DIR/scripts/wechat-article.ts" --html article.html --title "标题" --cover /path/cover.png
 ```
 
 - `--content` and `--html` are mutually exclusive. Text input requires `--title`.

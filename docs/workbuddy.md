@@ -1,0 +1,51 @@
+# WorkBuddy 适配与打包
+
+依据 [WorkBuddy 官方 Skill 文档](https://open.workbuddy.cn/docs/skill)，每个技能以独立目录交付，目录内保留 `SKILL.md` 和实际需要的 `references/`、`scripts/` 等资源；不将整个仓库当作一个技能。
+
+## 定义与执行
+
+5 个 skill 均保留原标识 `name` 和触发描述 `description`，补齐 `display_name`、`display_name_en`、`description_zh`、`description_en`、`version`、`author`，提供中英文使用示例。既有 `metadata` 保留，不改变服务商或业务参数。
+
+补充资料通过 `@references/...` 按需读取。脚本通过宿主 Bash/终端能力执行；`SKILL_DIR` 由实际加载的 `SKILL.md` 绝对路径确定，不假设 WorkBuddy 安装目录，不依赖自动展开路径占位符。用户项目目录继续用于配置发现、文章和结果保存。提问和图片展示使用宿主实际可用的能力，不依赖特定工具名。
+
+图片生成、CSDN 和公众号文章入口按文件真实路径判断是否直接启动，避免符号链接安装目录导致入口静默跳过；增加含空格的安装目录别名测试。该判断不改变业务内容、账号选择或发布动作。
+
+| Skill | 实际运行条件 | 不变的边界 |
+| --- | --- | --- |
+| `jacob-image-gen` | Bun；或允许下载时使用 `npx -y bun`；服务商密钥和网络 | 单张图片生成/编辑，不切换后端冒充成功 |
+| `jacob-post-to-juejin` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
+| `jacob-post-to-csdn` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
+| `jacob-post-to-wechat` | Bun 和脚本依赖；API 密钥，或交互 Chrome/CDP；图片/HTML 粘贴需要剪贴板 | 原文/现有 HTML 入草稿，不重新排版或群发 |
+| `jacob-post-to-jike` | 宿主可用且已连接的真实浏览器控制工具 | 经授权发布原文，核验后才报告成功 |
+
+安装技能不会自动安装上述运行时，也不保证当前宿主已经连接浏览器。掘金和 CSDN 未登录时须保持同一脚本进程运行，及时读取 `qr-ready` 并展示有效二维码；宿主必须支持长任务/后台进程与图片或附件展示。仅有一次阻塞 Bash 调用而无法在等待期间展示二维码，不满足首次登录条件。
+
+## 校验和生成 ZIP
+
+以下是仓库维护工具，不是已安装 skill 的额外运行依赖。使用 Python 3.10+：
+
+```bash
+python3 -m pip install -r scripts/requirements-dev.txt
+python3 scripts/workbuddy_skills.py --validate-only
+python3 -m unittest discover -s scripts -p 'test_workbuddy_skills.py'
+python3 scripts/workbuddy_skills.py
+```
+
+默认生成 5 个独立 ZIP 到 `dist/workbuddy/`，每个 ZIP 仅有对应 skill 的顶层目录，例如：
+
+```text
+jacob-post-to-csdn/
+  SKILL.md
+  references/
+  scripts/
+```
+
+仅生成指定技能或使用新的输出目录：
+
+```bash
+python3 scripts/workbuddy_skills.py --skill jacob-image-gen --output dist/workbuddy-image
+```
+
+工具检查必填字段、目录名、引用和脚本路径，拒绝覆盖已有 ZIP，排除 `node_modules`、本地偏好、`.env`、登录态、缓存和常见凭证文件，保留依赖清单、锁文件、源码与 LICENSE。`dist/` 不提交 Git。打包前仍应确认源代码和资源中没有手工嵌入密钥。
+
+生成 ZIP 不代表已提交市场或通过平台审核。按照官方开放平台流程选择对应 ZIP，补充合作方信息并提交；本仓库工具不会登录 WorkBuddy、上传或发布技能。导入后还需要在实际 WorkBuddy 环境验证依赖安装、图片展示、扫码等待和浏览器权限。

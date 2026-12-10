@@ -9,7 +9,7 @@ description: First-time setup flow for jacob-post-to-wechat preferences
 
 ## Questions
 
-Use the user's language (or saved language preference). Ask ALL questions in ONE AskUserQuestion call:
+Use the user's language (or saved language preference). Ask all questions together using the host's available user-input tool. If no such tool is available, ask them directly in chat; do not require a tool named `AskUserQuestion` or treat its absence as a setup failure.
 
 ### Question 1: Default Publishing Method
 

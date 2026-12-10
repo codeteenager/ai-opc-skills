@@ -1,10 +1,11 @@
 # Browser Image-Text Posts
 
 Pass the title and body explicitly; both are used unchanged.
+Set `SKILL_DIR` to the actual installed skill directory in each Bash call, as described in SKILL.md.
 
 ```bash
-${BUN_X} {baseDir}/scripts/wechat-browser.ts --title "标题" --content "原文内容" --images /path/images
-${BUN_X} {baseDir}/scripts/wechat-browser.ts --title "标题" --content "原文内容" --image /path/1.png --image /path/2.png --submit
+bun "$SKILL_DIR/scripts/wechat-browser.ts" --title "标题" --content "原文内容" --images /path/images
+bun "$SKILL_DIR/scripts/wechat-browser.ts" --title "标题" --content "原文内容" --image /path/1.png --image /path/2.png --submit
 ```
 
 | Option | Behavior |

@@ -1,6 +1,8 @@
 # Local preferences, credentials, and browser runtime data.
 /.jacob-skills/
 /test-publish/
+/dist/
+/scripts/__pycache__/
 
 # Standalone publishing skills: local dependency and credential/runtime files.
 /skills/jacob-post-to-juejin/scripts/node_modules/

@@ -90,10 +90,10 @@ Each account gets an isolated Chrome profile:
 
 ## CLI `--account` Flag
 
-All publishing scripts accept `--account <alias>`:
+All publishing scripts accept `--account <alias>`. Set `SKILL_DIR` to the actual installed directory in each Bash call:
 
 ```bash
-${BUN_X} {baseDir}/scripts/wechat-api.ts <file> --account ai-tools
-${BUN_X} {baseDir}/scripts/wechat-article.ts --title "标题" --content "原文内容" --account jacob
-${BUN_X} {baseDir}/scripts/wechat-browser.ts --title "标题" --content "原文内容" --images ./photos/ --account jacob
+bun "$SKILL_DIR/scripts/wechat-api.ts" <file> --account ai-tools
+bun "$SKILL_DIR/scripts/wechat-article.ts" --title "标题" --content "原文内容" --account jacob
+bun "$SKILL_DIR/scripts/wechat-browser.ts" --title "标题" --content "原文内容" --images ./photos/ --account jacob
 ```

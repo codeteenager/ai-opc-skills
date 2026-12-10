@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { prepareResultOutput, reportResult, runPostCli } from "./post-article.js";
 import type { PublishResult } from "./types.js";
 
@@ -86,4 +88,15 @@ test("dry run does not create output directories or invoke the publisher", async
   await capture(() => runPostCli(["--file", article, "--dry-run", "--output", output,
     "--state", path.join(dir, "missing.json")], async () => { throw new Error("must not publish"); }));
   assert.equal(fs.existsSync(path.dirname(output)), false);
+}));
+
+test("CLI executes through an installed directory alias containing spaces", async () => fixture(dir => {
+  const alias = path.join(dir, "installed skill");
+  fs.symlinkSync(fileURLToPath(new URL(".", import.meta.url)), alias, process.platform === "win32" ? "junction" : "dir");
+  const article = path.join(dir, "article.md"); fs.writeFileSync(article, "# Fixture\nBody");
+  const result = spawnSync(process.execPath, ["--import", path.join(alias, "node_modules/tsx/dist/loader.mjs"),
+    path.join(alias, "post-article.ts"), "--file", article, "--dry-run", "--state", path.join(dir, "missing.json")],
+    {cwd:dir, encoding:"utf8", timeout:20000});
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).mode, "dry-run");
 }));

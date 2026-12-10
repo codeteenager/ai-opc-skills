@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
+import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import test, { type TestContext } from "node:test";
@@ -22,6 +23,16 @@ import {
   parseSimpleYaml,
   validateReferenceImages,
 } from "./main.ts";
+
+test("CLI help executes through an installed directory alias containing spaces", async (t) => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "jacob-image-entry-"));
+  t.after(() => fs.rm(root, {recursive:true, force:true}));
+  const alias = path.join(root, "installed skill");
+  await fs.symlink(fileURLToPath(new URL(".", import.meta.url)), alias, process.platform === "win32" ? "junction" : "dir");
+  const run = promisify(execFile);
+  const result = await run("bun", [path.join(alias, "main.ts"), "--help"], {cwd:root, timeout:20000});
+  assert.match(result.stdout, /--prompt/);
+});
 
 function makeArgs(overrides: Partial<CliArgs> = {}): CliArgs {
   return {

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { loadSkillConfig, parsePostCliArgs, printPostUsage, readArticleInput, findAuthFile, metadataWarnings } from "./common.js";
 import { inspectImages } from "./images.js";
 import { stateOutputPath } from "./login.js";
@@ -55,6 +55,11 @@ export async function runPostCli(args: string[], publisher?: (request: PublishRe
     loginTimeoutMs: options.loginTimeoutMs, qrOutputPath: options.qrOutputPath });
   process.exitCode = reportResult(result, output);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+function isDirectExecution(): boolean {
+  try {
+    return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch { return false; }
+}
+if (isDirectExecution()) {
   runPostCli(process.argv.slice(2)).catch(error => { console.error(error instanceof Error ? error.message : String(error)); process.exitCode = 1; });
 }

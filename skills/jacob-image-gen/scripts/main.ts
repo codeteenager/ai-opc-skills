@@ -2,6 +2,7 @@ import path from "node:path";
 import process from "node:process";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { realpathSync } from "node:fs";
 import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { PROVIDERS, type CliArgs, type ExtendConfig, type OpenAIImageApiDialect, type Provider } from "./types.ts";
 
@@ -667,7 +668,7 @@ function isDirectExecution(metaUrl: string): boolean {
   if (!entryPath) return false;
 
   try {
-    return path.resolve(entryPath) === fileURLToPath(metaUrl);
+    return realpathSync(entryPath) === realpathSync(fileURLToPath(metaUrl));
   } catch {
     return false;
   }

@@ -1,6 +1,20 @@
 ---
 name: jacob-post-to-juejin
+display_name: "Jacob 掘金草稿助手"
+display_name_en: "Jacob Juejin Draft Assistant"
 description: 使用 agent-browser 无头浏览器将本地 Markdown 和图片保存到掘金草稿箱，检查登录、展示真实扫码二维码并保存已验证的登录态，通过独立 session 读回核对标题与正文。不正式发布或采集运营数据。
+description_zh: "将 Markdown 和正文图片保存为掘金草稿，支持扫码登录和独立会话核验，不正式发布。"
+description_en: "Save Markdown and body images as Juejin drafts with QR login and independent readback verification; no public publishing."
+version: "1.0.0"
+author: "Jiang Shuaijie (Jacob)"
+examples_zh:
+  - "把这篇 Markdown 文章和图片保存到掘金草稿箱，不正式发布。"
+  - "检查掘金是否登录，未登录时给我二维码并保存登录态。"
+  - "先离线预览这篇掘金文章，不联网、不创建草稿。"
+examples_en:
+  - "Save this Markdown article and its images as a Juejin draft without publishing."
+  - "Check Juejin login; show a QR code if needed and save the verified login state."
+  - "Preview this Juejin article offline without creating a draft."
 ---
 
 # Jacob Post to 掘金
@@ -21,9 +35,10 @@ description: 使用 agent-browser 无头浏览器将本地 Markdown 和图片保
 
 ## 执行
 
-以本 `SKILL.md` 所在目录作为 `SKILL_DIR`，工作目录保持用户项目根目录，以发现项目 `.jacob-skills/` 配置。首次安装/登录说明见 [references/setup.md](references/setup.md)，参数、输入格式和结果说明见 [references/posting.md](references/posting.md)。
+通过宿主的 Bash/终端工具执行脚本。根据宿主实际加载的本 `SKILL.md` 路径，将其所在绝对目录赋给 `SKILL_DIR`；不假设固定安装路径，每次独立 Bash 调用都重新设置。工作目录保持用户项目根目录，以发现项目 `.jacob-skills/` 配置。首次安装/登录时读取 @references/setup.md；参数、输入格式和结果说明见 @references/posting.md。
 
 ```bash
+SKILL_DIR="/absolute/path/to/jacob-post-to-juejin" # 替换为实际安装目录
 # 首次安装本地依赖
 npm ci --prefix "$SKILL_DIR/scripts"
 
@@ -43,6 +58,8 @@ node --import "$SKILL_DIR/scripts/node_modules/tsx/dist/loader.mjs" \
 全程默认无头，通过 agent-browser CLI 创建本次独有 session；不会连接日常浏览器或其他账号，也不使用扩展、Playwright 或其他浏览器 skill。`--headful` 仅用于用户明确指定的文章/检查调试，登录入口不支持有头回退。
 
 收到 stderr JSON `qr-ready` 时，**立即读取事件中的最新 `qrPath` 并展示图片**，让用户用稀土掘金 APP 扫码确认。支持本地图片的宿主使用 `![掘金登录二维码](绝对路径)`，否则使用图片展示工具。保持进程和同一 session 运行，不等结束才展示，也不另开登录流程。
+
+使用宿主支持的长任务或后台进程能力持续读取进度。宿主无法保持进程、展示二维码或运行 agent-browser daemon 时停止并说明条件，不将 Bash 工具存在等同于浏览器可用，也不切换其他方案冒充完成。
 
 每版二维码使用不同路径；只有刷新后二维码身份变化、图片就绪且过期提示消失，才发出新的 `qr-ready`。收到 `login-progress` 的 `expired` 不再推荐旧图；`scanned` 只提示在 APP 确认，不能视为登录成功；`closed` 表示流程结束、所有二维码图片已清理。`waitDeadline` 是整体扫码等待截止时间，不是平台二维码精确失效时间。
 

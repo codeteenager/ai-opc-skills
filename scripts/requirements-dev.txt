@@ -1,0 +1,2 @@
+# Repository validation/packaging only; not a dependency of installed skills.
+PyYAML>=6,<7

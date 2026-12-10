@@ -22,3 +22,15 @@ node --experimental-strip-types --test skills/jacob-image-gen/scripts/*.test.ts 
 
 本地配置和密钥存放在 `.jacob-skills/` 中，该目录不提交到 Git。
 
+## WorkBuddy
+
+5 个 skill 已补齐 WorkBuddy 市场元数据、`@references` 引用和宿主执行说明。每个 skill 单独打包，不上传整个仓库或本地登录态。
+
+```bash
+python3 -m pip install -r scripts/requirements-dev.txt
+python3 scripts/workbuddy_skills.py --validate-only
+python3 scripts/workbuddy_skills.py
+```
+
+ZIP 输出到 `dist/workbuddy/`。安装技能后仍需按各 skill 配置运行时、凭证与浏览器能力；打包不等于通过市场审核。详细步骤见 [WorkBuddy 适配说明](docs/workbuddy.md)。
+
