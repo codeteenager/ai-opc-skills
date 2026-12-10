@@ -1,23 +1,60 @@
 import fs from "node:fs";
 import path from "node:path";
-import { loadSkillConfig, parsePostCliArgs, printPostUsage, readArticleInput, resolveAuthFile } from "./common.js";
-async function main() {
-  const args = process.argv.slice(2);
+import { pathToFileURL } from "node:url";
+import { loadSkillConfig, parsePostCliArgs, printPostUsage, readArticleInput, findAuthFile, metadataWarnings } from "./common.js";
+import { inspectImages } from "./images.js";
+import { stateOutputPath } from "./login.js";
+import type { PublishRequest, PublishResult } from "./types.js";
+
+export function prepareResultOutput(file: string): string {
+  const output = path.resolve(file);
+  // lstat also rejects dangling symlinks. Do not create/truncate the result here.
+  try {
+    fs.lstatSync(output);
+    throw new Error("结果文件已存在，请使用新路径，避免覆盖文章或凭证。");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  fs.mkdirSync(path.dirname(output), { recursive: true, mode: 0o700 });
+  fs.accessSync(path.dirname(output), fs.constants.W_OK);
+  return output;
+}
+
+export function reportResult(result: PublishResult, output?: string): number {
+  let outputError: string | undefined;
+  if (output) {
+    try {
+      fs.writeFileSync(output, JSON.stringify(result, null, 2), { mode: 0o600, flag: "wx" });
+    } catch (error) {
+      outputError = `结果文件写入失败：${error instanceof Error ? error.message : String(error)}；草稿状态以 stdout JSON 为准，不要因此重新提交文章。`;
+      console.error(outputError);
+    }
+  }
+  // File IO must never hide a completed platform operation or its draft ID.
+  console.log(JSON.stringify(outputError
+    ? { ...result, warnings: [...(result.warnings || []), outputError] } : result, null, 2));
+  return outputError ? 1 : result.success ? 0 : 2;
+}
+
+export async function runPostCli(args: string[], publisher?: (request: PublishRequest) => Promise<PublishResult>): Promise<void> {
   if (args.includes("--help") || args.includes("-h")) { printPostUsage(); return; }
   const config = loadSkillConfig();
   const options = parsePostCliArgs(args, config);
   const article = readArticleInput(options.filePath, options, config);
-  if (options.dryRun) { console.log(JSON.stringify({ mode: "dry-run", platform: "csdn", article }, null, 2)); return; }
-  if (options.outputPath && fs.existsSync(path.resolve(options.outputPath))) throw new Error("结果文件已存在，请使用新路径，避免覆盖文章或凭证。");
-  const authFile = resolveAuthFile(options.cookiePath, options.statePath);
-  const { publishArticle: saveDraft } = await import("./csdn-publisher.js");
-  const result = await saveDraft({ article, authFile, headless: options.headless, timeoutMs: options.timeoutMs, coverPath: article.coverPath });
-  if (options.outputPath) {
-    const output = path.resolve(options.outputPath);
-    fs.mkdirSync(path.dirname(output), { recursive: true });
-    fs.writeFileSync(output, JSON.stringify(result, null, 2), { mode: 0o600, flag: "wx" });
+  if (options.dryRun) {
+    const images = inspectImages(article.body, path.dirname(article.filePath));
+    console.log(JSON.stringify({ mode: "dry-run", platform: "csdn", article, images,
+      warnings: [...metadataWarnings(article), ...images.filter(image => image.warning).map(image => `${image.url}: ${image.warning}`)] }, null, 2));
+    return;
   }
-  console.log(JSON.stringify(result, null, 2));
-  if (!result.success) process.exitCode = 2;
+  const output = options.outputPath ? prepareResultOutput(options.outputPath) : undefined;
+  const authFile = findAuthFile(options.cookiePath, options.statePath);
+  if (output === path.resolve(stateOutputPath(authFile))) throw new Error("结果输出不能与登录态保存路径相同");
+  const saveDraft = publisher ?? (await import("./csdn-publisher.js")).publishArticle;
+  const result = await saveDraft({ article, authFile, headless: options.headless, timeoutMs: options.timeoutMs,
+    loginTimeoutMs: options.loginTimeoutMs, qrOutputPath: options.qrOutputPath });
+  process.exitCode = reportResult(result, output);
 }
-main().catch(error => { console.error(error instanceof Error ? error.message : String(error)); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  runPostCli(process.argv.slice(2)).catch(error => { console.error(error instanceof Error ? error.message : String(error)); process.exitCode = 1; });
+}

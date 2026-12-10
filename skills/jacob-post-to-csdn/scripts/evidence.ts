@@ -1,29 +1,50 @@
-// Only responses from the draft save endpoints can establish persistence.
+// Responses are auxiliary evidence. Only independent editor readback proves final persistence.
 export function isDraftSaveUrl(url: string): boolean {
   try {
-    const parsed = new URL(url);
-    return (parsed.hostname === "csdn.net" || parsed.hostname.endsWith(".csdn.net")) &&
-      /^\/blog-console-api\/(?:v1\/postedit|v3\/mdeditor)\/savearticle\/?$/i.test(parsed.pathname);
+    const u = new URL(url);
+    return u.protocol === 'https:' && u.hostname === 'bizapi.csdn.net' && !u.port &&
+      /^\/blog-console-api\/(?:v1\/postedit|v3\/mdeditor)\/savearticle\/?$/i.test(u.pathname);
   } catch { return false; }
 }
-export function isDraftSavePayload(payload: unknown): payload is Record<string, unknown> {
-  if (!payload || typeof payload !== "object") return false;
-  const p = payload as Record<string, unknown>;
-  if (p.code !== 200 || !p.data || typeof p.data !== "object") return false;
-  const data = p.data as Record<string, unknown>;
-  const id = data.article_id ?? data.articleId ?? data.id;
-  return (typeof id === "number" || typeof id === "string") && /^\d+$/.test(String(id)) && Number(id) > 0;
+export function draftId(payload: unknown): string | undefined {
+  const p = payload as {code?: unknown; data?: {article_id?: unknown; articleId?: unknown; id?: unknown}};
+  if (p?.code !== 200) return undefined;
+  const id = p.data?.article_id ?? p.data?.articleId ?? p.data?.id;
+  return (typeof id === 'string' || typeof id === 'number') && /^[1-9]\d*$/.test(String(id)) ? String(id) : undefined;
 }
+export function isDraftSavePayload(payload: unknown): boolean { return !!draftId(payload); }
 export function isDraftSaveResponse(url: string, status: number, payload: unknown): boolean {
   return status >= 200 && status < 300 && isDraftSaveUrl(url) && isDraftSavePayload(payload);
 }
-export function extractPublishInfo(responses: Array<{ url: string; status: number; payload: unknown }>): { success: boolean; articleId?: string; articleUrl?: string; message?: string } {
-  const response = [...responses].reverse().find(r => isDraftSaveResponse(r.url, r.status, r.payload));
-  if (!response) return { success: false };
-  const payload = response.payload as Record<string, unknown>;
-  const data = payload.data as Record<string, unknown>;
-  const url = data.articleUrl ?? data.url;
-  return { success: true, articleId: String(data.article_id ?? data.articleId ?? data.id),
-    articleUrl: typeof url === "string" && /^https?:\/\//.test(url) ? url : undefined,
-    message: typeof payload.msg === "string" ? payload.msg : undefined };
+export function draftEditorUrl(url: string): string | undefined {
+  try {
+    const u = new URL(url), ids = u.searchParams.getAll('articleId');
+    if (u.protocol !== 'https:' || u.hostname !== 'editor.csdn.net' || u.port || u.pathname !== '/md/' || ids.length !== 1 || !/^[1-9]\d*$/.test(ids[0])) return undefined;
+    return `https://editor.csdn.net/md/?articleId=${ids[0]}`;
+  } catch { return undefined; }
+}
+export function isImageUploadUrl(url: string): boolean {
+  try {
+    const u = new URL(url), host = u.hostname;
+    return u.protocol === 'https:' && !u.port && host !== 'img-home.csdnimg.cn' &&
+      ((host.endsWith('.csdn.net') || host.endsWith('.csdnimg.cn')) && /upload|direct|kyc/i.test(u.pathname)
+        || host.endsWith('.myhuaweicloud.com'));
+  } catch { return false; }
+}
+export function uploadedImageUrl(url: string, status: number, payload: unknown): string | undefined {
+  if (!isImageUploadUrl(url) || status < 200 || status >= 300) return undefined;
+  const p = payload as {code?: unknown; success?: unknown; data?: {imageUrl?: unknown; url?: unknown; direct_url?: unknown} | string; imageUrl?: unknown; url?: unknown};
+  if (!p || (p.code !== undefined && p.code !== 200 && p.code !== 0) || p.success === false) return undefined;
+  const d = p.data;
+  const values = [typeof d === 'string' ? d : d?.imageUrl, typeof d === 'object' ? d?.url : undefined,
+    typeof d === 'object' ? d?.direct_url : undefined, p.imageUrl, p.url].filter(v => typeof v === 'string');
+  const urls = new Set(values);
+  if (urls.size !== 1) return undefined;
+  const candidate = [...urls][0] as string;
+  try {
+    const u = new URL(candidate);
+    if (u.protocol !== 'https:' || !u.hostname.endsWith('.csdnimg.cn') || u.hostname === 'img-home.csdnimg.cn'
+      || u.username || u.password || u.port || u.pathname === '/') return undefined;
+    return candidate;
+  } catch { return undefined; }
 }

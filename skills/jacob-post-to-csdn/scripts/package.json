@@ -3,16 +3,19 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "tsx --test *.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "tsx --test native.browser.ts",
     "post": "tsx post-article.ts",
     "check:env": "tsx check-environment.ts",
     "check:login": "tsx check-login.ts",
     "auth:export-state": "tsx export-storage-state.ts",
-    "test": "tsx --test *.test.ts",
-    "typecheck": "tsc --noEmit"
+    "auth:login": "tsx ensure-login.ts"
   },
   "dependencies": {
     "gray-matter": "4.0.3",
-    "playwright": "1.58.2"
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
   },
   "devDependencies": {
     "@types/node": "24.6.0",
