@@ -1,5 +1,6 @@
 import tempfile
 from pathlib import Path
+import re
 import unittest
 import zipfile
 
@@ -25,11 +26,46 @@ class WorkBuddySkillsTests(unittest.TestCase):
 
     def test_all_project_skills_validate(self):
         skills = list((ROOT / "skills").glob("*/SKILL.md"))
-        self.assertEqual(len(skills), 5)
+        self.assertTrue(skills, "No project skills discovered")
         for source in skills:
             with self.subTest(skill=source.parent.name):
                 validate_skill(source.parent)
                 self.assertIn(Path("SKILL.md"), source_files(source.parent))
+
+    def test_xhs_presets_resolve_to_bundled_styles_layouts_and_palettes(self):
+        skill = ROOT / "skills" / "jacob-xhs-images"
+        refs = skill / "references"
+        styles = {file.stem for file in (refs / "presets").glob("*.md")}
+        palettes = {file.stem for file in (refs / "palettes").glob("*.md")}
+        self.assertEqual(styles, {
+            "cute", "fresh", "warm", "bold", "minimal", "retro", "pop",
+            "notion", "chalkboard", "study-notes", "screen-print", "sketch-notes"})
+        self.assertEqual(palettes, {"macaron", "warm", "neon"})
+        layouts = {"sparse", "balanced", "dense", "list", "comparison", "flow", "mindmap", "quadrant"}
+        canvas = (refs / "elements" / "canvas.md").read_text()
+        for layout in layouts:
+            self.assertRegex(canvas, rf"(?m)^\| {layout} \|")
+        combinations = re.findall(
+            r"(?m)^\| `([^`]+)` \| `([^`]+)` \| `([^`]+)` \|(?: `([^`]+)`)? \|$",
+            (refs / "style-presets.md").read_text())
+        self.assertEqual(len(combinations), 26)
+        self.assertEqual(len({item[0] for item in combinations}), 26)
+        for preset, style, layout, palette in combinations:
+            with self.subTest(preset=preset):
+                self.assertIn(style, styles)
+                self.assertIn(layout, layouts)
+                if palette:
+                    self.assertIn(palette, palettes)
+
+    def test_xhs_package_keeps_all_reference_resources(self):
+        skill = ROOT / "skills" / "jacob-xhs-images"
+        destination = package_skill(skill, self.root / "xhs-output")
+        with zipfile.ZipFile(destination) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(set(archive.namelist()), {
+                f"{skill.name}/{path.as_posix()}" for path in source_files(skill)})
+            self.assertIn(f"{skill.name}/references/image-generation.md", archive.namelist())
+            self.assertNotIn(f"{skill.name}/references/codex-imagegen.md", archive.namelist())
 
     def test_missing_required_metadata_fails(self):
         for field in REQUIRED:

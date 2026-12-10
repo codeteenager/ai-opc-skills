@@ -4,7 +4,7 @@
 
 ## 定义与执行
 
-5 个 skill 均保留原标识 `name` 和触发描述 `description`，补齐 `display_name`、`display_name_en`、`description_zh`、`description_en`、`version`、`author`，提供中英文使用示例。既有 `metadata` 保留，不改变服务商或业务参数。
+项目中的 skill 均提供标识 `name` 和触发描述 `description`，以及 `display_name`、`display_name_en`、`description_zh`、`description_en`、`version`、`author` 和中英文使用示例。既有 skill 的服务商和业务参数不变。
 
 补充资料通过 `@references/...` 按需读取。脚本通过宿主 Bash/终端能力执行；`SKILL_DIR` 由实际加载的 `SKILL.md` 绝对路径确定，不假设 WorkBuddy 安装目录，不依赖自动展开路径占位符。用户项目目录继续用于配置发现、文章和结果保存。提问和图片展示使用宿主实际可用的能力，不依赖特定工具名。
 
@@ -13,12 +13,15 @@
 | Skill | 实际运行条件 | 不变的边界 |
 | --- | --- | --- |
 | `jacob-image-gen` | Bun；或允许下载时使用 `npx -y bun`；服务商密钥和网络 | 单张图片生成/编辑，不切换后端冒充成功 |
+| `jacob-xhs-images` | 默认需另行安装 `jacob-image-gen` 及其运行条件；宿主支持提问和图片展示 | 卡片方案与图片生成，不发布；参考图不支持时先说明并确认 |
 | `jacob-post-to-juejin` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
 | `jacob-post-to-csdn` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
 | `jacob-post-to-wechat` | Bun 和脚本依赖；API 密钥，或交互 Chrome/CDP；图片/HTML 粘贴需要剪贴板 | 原文/现有 HTML 入草稿，不重新排版或群发 |
 | `jacob-post-to-jike` | 宿主可用且已连接的真实浏览器控制工具 | 经授权发布原文，核验后才报告成功 |
 
 安装技能不会自动安装上述运行时，也不保证当前宿主已经连接浏览器。掘金和 CSDN 未登录时须保持同一脚本进程运行，及时读取 `qr-ready` 并展示有效二维码；宿主必须支持长任务/后台进程与图片或附件展示。仅有一次阻塞 Bash 调用而无法在等待期间展示二维码，不满足首次登录条件。
+
+`jacob-xhs-images` 的 ZIP 不内嵌图片生成适配器，需在宿主中同时安装 `jacob-image-gen`，或由用户明确选择其他实际可用的生成后端。两个 skill 的安装目录不必相邻。默认先生成封面，再将封面作为后续页参考；模型不支持参考图时必须先确认替代方案。并行生成取决于宿主能力，不支持时串行。
 
 ## 校验和生成 ZIP
 
@@ -31,7 +34,7 @@ python3 -m unittest discover -s scripts -p 'test_workbuddy_skills.py'
 python3 scripts/workbuddy_skills.py
 ```
 
-默认生成 5 个独立 ZIP 到 `dist/workbuddy/`，每个 ZIP 仅有对应 skill 的顶层目录，例如：
+默认为自动发现的每个 skill 生成独立 ZIP 到 `dist/workbuddy/`，每个 ZIP 仅有对应 skill 的顶层目录，例如：
 
 ```text
 jacob-post-to-csdn/
