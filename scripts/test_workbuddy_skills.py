@@ -67,6 +67,20 @@ class WorkBuddySkillsTests(unittest.TestCase):
             self.assertIn(f"{skill.name}/references/image-generation.md", archive.namelist())
             self.assertNotIn(f"{skill.name}/references/codex-imagegen.md", archive.namelist())
 
+    def test_xhs_writing_skills_package_independently_with_jacob_metadata(self):
+        for name in ("jacob-xhs-writer", "jacob-xhs-title"):
+            with self.subTest(skill=name):
+                skill = ROOT / "skills" / name
+                data = validate_skill(skill)
+                self.assertEqual(data["author"], "Jiang Shuaijie (Jacob)")
+                self.assertEqual(data["metadata"]["maintainer"], "codeteenager")
+                self.assertEqual(data["metadata"]["homepage"],
+                                 "https://github.com/codeteenager/jacob-skills")
+                destination = package_skill(skill, self.root / name)
+                with zipfile.ZipFile(destination) as archive:
+                    self.assertIsNone(archive.testzip())
+                    self.assertEqual(set(archive.namelist()), {f"{name}/SKILL.md"})
+
     def test_missing_required_metadata_fails(self):
         for field in REQUIRED:
             with self.subTest(field=field):

@@ -10,6 +10,8 @@
 | [jacob-post-to-csdn](skills/jacob-post-to-csdn/SKILL.md) | 使用 agent-browser 保存 CSDN Markdown 草稿与上传图片（不正式发布） |
 | [jacob-image-gen](skills/jacob-image-gen/SKILL.md) | 多服务商 AI 图片生成与参考图编辑 |
 | [jacob-xhs-images](skills/jacob-xhs-images/SKILL.md) | 小红书图文卡片系列：12 种风格、8 种布局、3 种配色，默认调用 jacob-image-gen（不发布） |
+| [jacob-xhs-writer](skills/jacob-xhs-writer/SKILL.md) | 小红书笔记正文撰写与改写：7 种类型、开头、标签、配图意图及发布前自检（不发布） |
+| [jacob-xhs-title](skills/jacob-xhs-title/SKILL.md) | 小红书标题生成与优化：15 种方法、候选评分、风险标注、用途推荐及 A/B 测试建议 |
 
 `jacob-image-gen` 由 Jiang Shuaijie（Jacob，GitHub：`codeteenager`）维护。
 使用 Bun 执行，无需安装 npm 依赖；按 skill 说明配置服务商密钥与偏好。
@@ -24,6 +26,8 @@ node --experimental-strip-types --test skills/jacob-image-gen/scripts/*.test.ts 
 本地配置和密钥存放在 `.jacob-skills/` 中，该目录不提交到 Git。
 
 `jacob-xhs-images` 负责内容分析、方案确认与逐页提示词，图片由独立的 `jacob-image-gen` 生成；安装时需同时提供生成 skill 和相应服务商配置。默认输出到项目的 `image-cards/`。
+
+`jacob-xhs-writer` 和 `jacob-xhs-title` 由 Jiang Shuaijie（Jacob，GitHub：`codeteenager`）维护。可独立使用，也可按用户请求衔接正文 → 标题 → `jacob-xhs-images`；不自动生成图片或发布笔记。
 
 ## WorkBuddy
 

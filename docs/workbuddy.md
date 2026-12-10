@@ -14,6 +14,8 @@
 | --- | --- | --- |
 | `jacob-image-gen` | Bun；或允许下载时使用 `npx -y bun`；服务商密钥和网络 | 单张图片生成/编辑，不切换后端冒充成功 |
 | `jacob-xhs-images` | 默认需另行安装 `jacob-image-gen` 及其运行条件；宿主支持提问和图片展示 | 卡片方案与图片生成，不发布；参考图不支持时先说明并确认 |
+| `jacob-xhs-writer` | 宿主文本生成与提问能力；无 API 密钥或额外运行时要求 | 仅正文、工作标题、标签、配图意图与自检，不自动发布 |
+| `jacob-xhs-title` | 宿主文本生成能力；无 API 密钥或额外运行时要求 | 仅标题候选、评分、风险和测试建议，不承诺流量或审核结果 |
 | `jacob-post-to-juejin` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
 | `jacob-post-to-csdn` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
 | `jacob-post-to-wechat` | Bun 和脚本依赖；API 密钥，或交互 Chrome/CDP；图片/HTML 粘贴需要剪贴板 | 原文/现有 HTML 入草稿，不重新排版或群发 |
@@ -24,6 +26,8 @@
 `jacob-xhs-images` 的 ZIP 不内嵌图片生成适配器，需在宿主中同时安装 `jacob-image-gen`，或由用户明确选择其他实际可用的生成后端。两个 skill 的安装目录不必相邻。默认先生成封面，再将封面作为后续页参考；模型不支持参考图时必须先确认替代方案。并行生成取决于宿主能力，不支持时串行。
 
 ## 校验和生成 ZIP
+
+`jacob-xhs-writer` 和 `jacob-xhs-title` 可各自独立安装；只有用户请求下一步时才衔接另一技能或 `jacob-xhs-images`。作者与维护者信息统一为 Jiang Shuaijie（Jacob）和 `codeteenager`。
 
 以下是仓库维护工具，不是已安装 skill 的额外运行依赖。使用 Python 3.10+：
 
