@@ -6,7 +6,7 @@ description: Posts content to WeChat Official Account (微信公众号) via API 
 description_zh: "通过 API 或 Chrome CDP 将原文、现有 HTML 和图片保存为公众号草稿，不排版或正式群发。"
 description_en: "Save supplied text, existing HTML, and images as WeChat Official Account drafts through API or Chrome CDP, without Markdown rendering or group sending."
 version: "1.0.0"
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
   - "通过 API 将这段原文和指定封面保存为公众号草稿。"
   - "将这份现有 HTML 上传到公众号草稿箱，不重新排版。"
@@ -16,10 +16,10 @@ examples_en:
   - "Upload this existing HTML as a draft without restyling it."
   - "Prepare an image-text draft from my supplied text and images without group sending."
 metadata:
-  author: Jacob (Jiang Shuaijie)
-  maintainer: codeteenager
+  author: Jacob
+  maintainer: Jacob
   openclaw:
-    homepage: https://github.com/codeteenager/jacob-skills
+    homepage: https://github.com/codeteenager/ai-opc-skills
     requires:
       anyBins:
         - bun

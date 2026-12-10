@@ -6,7 +6,7 @@ description: 通过图片 API 生成或编辑图片，支持文字提示词、�
 description_zh: "通过图片 API 生成或编辑单张图片，支持多服务商、参考图及尺寸设置。"
 description_en: "Generate or edit one image through image APIs, with multiple providers, reference images, and size controls."
 version: "1.0.0"
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
   - "生成一张 16:9 的极简咖啡海报，保存到当前项目。"
   - "根据这张参考图保留人物，只将背景换成图书馆。"
@@ -16,11 +16,11 @@ examples_en:
   - "Keep the person in this reference image and change the background to a library."
   - "Generate a product scene using my configured image provider."
 metadata:
-  author: Jiang Shuaijie (Jacob)
-  maintainer: codeteenager
-  homepage: https://github.com/codeteenager/jacob-skills
+  author: Jacob
+  maintainer: Jacob
+  homepage: https://github.com/codeteenager/ai-opc-skills
   openclaw:
-    homepage: https://github.com/codeteenager/jacob-skills
+    homepage: https://github.com/codeteenager/ai-opc-skills
     requires:
       anyBins:
         - bun
@@ -31,7 +31,7 @@ metadata:
 
 接收图片需求，确定提示词和参数，调用服务商 API，保存并展示生成结果。
 每次脚本调用只请求一张图片。服务商适配器独立内置，无需安装 npm SDK。
-由 Jiang Shuaijie（Jacob，GitHub：`codeteenager`）维护。
+由 Jacob 维护。
 
 ## 运行入口
 

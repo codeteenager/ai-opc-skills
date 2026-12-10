@@ -32,6 +32,16 @@ class WorkBuddySkillsTests(unittest.TestCase):
                 validate_skill(source.parent)
                 self.assertIn(Path("SKILL.md"), source_files(source.parent))
 
+    def test_all_project_skills_use_jacob_identity(self):
+        for source in (ROOT / "skills").glob("*/SKILL.md"):
+            with self.subTest(skill=source.parent.name):
+                data = validate_skill(source.parent)
+                self.assertEqual(data["author"], "Jacob")
+                for field in ("author", "maintainer"):
+                    metadata = data.get("metadata", {})
+                    if field in metadata:
+                        self.assertEqual(metadata[field], "Jacob")
+
     def test_xhs_presets_resolve_to_bundled_styles_layouts_and_palettes(self):
         skill = ROOT / "skills" / "jacob-xhs-images"
         refs = skill / "references"
@@ -72,10 +82,10 @@ class WorkBuddySkillsTests(unittest.TestCase):
             with self.subTest(skill=name):
                 skill = ROOT / "skills" / name
                 data = validate_skill(skill)
-                self.assertEqual(data["author"], "Jiang Shuaijie (Jacob)")
-                self.assertEqual(data["metadata"]["maintainer"], "codeteenager")
+                self.assertEqual(data["author"], "Jacob")
+                self.assertEqual(data["metadata"]["maintainer"], "Jacob")
                 self.assertEqual(data["metadata"]["homepage"],
-                                 "https://github.com/codeteenager/jacob-skills")
+                                 "https://github.com/codeteenager/ai-opc-skills")
                 destination = package_skill(skill, self.root / name)
                 with zipfile.ZipFile(destination) as archive:
                     self.assertIsNone(archive.testzip())

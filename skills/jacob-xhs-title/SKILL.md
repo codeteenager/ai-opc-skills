@@ -6,7 +6,7 @@ display_name_en: XHS Title Generator
 description_zh: 用 15 种标题方法生成和改写小红书标题，逐条评分、标注风险并提供用途推荐及 A/B 测试建议。
 description_en: Generate and rewrite XHS titles with 15 methods, per-title scores, risk notes, use-case recommendations, and A/B test suggestions.
 version: 1.0.0
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
 - 为这篇小红书笔记生成 12 个标题，给出评分和推荐。
 - 优化这个小红书标题，保留真实数字和核心搜索词。
@@ -16,17 +16,17 @@ examples_en:
 - Improve this XHS title while keeping the real numbers and search terms.
 - Suggest search-focused, save-worthy, and conservative titles for this tutorial.
 metadata:
-  maintainer: codeteenager
-  homepage: https://github.com/codeteenager/jacob-skills
+  maintainer: Jacob
+  homepage: https://github.com/codeteenager/ai-opc-skills
   openclaw:
-    homepage: https://github.com/codeteenager/jacob-skills
+    homepage: https://github.com/codeteenager/ai-opc-skills
 ---
 
 # 小红书爆款标题生成器
 
 ## 仓库适配与宿主边界
 
-- 由 Jiang Shuaijie（Jacob）维护，使用本仓库的技能衔接。
+- 由 Jacob 维护，使用本仓库的技能衔接。
 - 本技能仅产出文案或建议，不登录、不自动发布；无需 API 密钥或额外运行时。提问、文件读取和展示使用宿主实际可用的工具。
 - 仅在用户要求下一步时读取相应技能：标题用 `jacob-xhs-title`，正文用 `jacob-xhs-writer`，封面与内页图用 `jacob-xhs-images`。按宿主技能列表或实际安装路径定位，不假设安装目录相邻；缺少技能时说明，不冒充执行成功。
 - 配图交接只提供意图，不表示图片已生成。`jacob-xhs-images` 的方案确认和图片后端规则仍须遵守；单独安装本技能不要求安装配图技能。

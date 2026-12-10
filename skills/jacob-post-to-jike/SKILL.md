@@ -6,7 +6,7 @@ description: 使用浏览器发布即刻（Jike）文字动态，支持用户提
 description_zh: "通过可用浏览器工具发布用户确认的即刻文字动态，保留原文并核验发布结果。"
 description_en: "Publish user-approved text posts to Jike through an available browser tool, preserving the text and verifying the result."
 version: "1.0.0"
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
   - "把这段已确认的文字原样发到我的即刻账号。"
   - "登录即刻，给我当前有效的扫码二维码。"
@@ -16,9 +16,9 @@ examples_en:
   - "Show the current QR code so I can log in to Jike."
   - "Check whether the last Jike post succeeded without sending it again."
 metadata:
-  author: Jacob (Jiang Shuaijie)
-  maintainer: codeteenager
-  homepage: https://github.com/codeteenager/jacob-skills
+  author: Jacob
+  maintainer: Jacob
+  homepage: https://github.com/codeteenager/ai-opc-skills
 ---
 
 # Jacob Post to Jike

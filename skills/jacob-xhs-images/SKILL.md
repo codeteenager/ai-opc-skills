@@ -6,7 +6,7 @@ description: 将文章、笔记或产品介绍拆分成 1–10 张小红书风�
 description_zh: "将内容转为小红书图文卡片系列，提供 12 种风格、8 种布局、3 种配色及方案确认。"
 description_en: "Turn content into social infographic cards with 12 styles, 8 layouts, 3 palettes, and plan confirmation."
 version: "1.0.0"
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
   - "将这篇文章做成 5 张小红书知识卡片，使用 notion 风格。"
   - "为这款咖啡制作一组种草图片，先给我看方案。"
@@ -16,17 +16,17 @@ examples_en:
   - "Create a product image series for this coffee and show me the plan first."
   - "Use the reference palette to make hand-drawn workflow cards from this tutorial."
 metadata:
-  maintainer: codeteenager
-  homepage: https://github.com/codeteenager/jacob-skills
+  maintainer: Jacob
+  homepage: https://github.com/codeteenager/ai-opc-skills
   openclaw:
-    homepage: https://github.com/codeteenager/jacob-skills
+    homepage: https://github.com/codeteenager/ai-opc-skills
 ---
 
 # Jacob 小红书图文卡片
 
 分析内容 → 确认方案 → 保存逐页提示词 → 调用图片生成能力 → 展示结果。
 默认对接独立的 `jacob-image-gen` skill；本 skill 不包含生成 API 适配器或发布功能。
-由 Jiang Shuaijie（Jacob）维护。
+由 Jacob 维护。
 
 ## 宿主与图片后端
 

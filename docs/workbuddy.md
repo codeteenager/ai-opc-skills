@@ -27,7 +27,7 @@
 
 ## 校验和生成 ZIP
 
-`jacob-xhs-writer` 和 `jacob-xhs-title` 可各自独立安装；只有用户请求下一步时才衔接另一技能或 `jacob-xhs-images`。作者与维护者信息统一为 Jiang Shuaijie（Jacob）和 `codeteenager`。
+`jacob-xhs-writer` 和 `jacob-xhs-title` 可各自独立安装；只有用户请求下一步时才衔接另一技能或 `jacob-xhs-images`。作者与维护者信息统一为 Jacob。
 
 以下是仓库维护工具，不是已安装 skill 的额外运行依赖。使用 Python 3.10+：
 

@@ -6,7 +6,7 @@ display_name_en: XHS Note Writer
 description_zh: 撰写和改写 7 种小红书笔记正文，提供开头、标签、配图意图和发布前自检；不自动发布。
 description_en: Write and revise seven types of XHS notes with hooks, hashtags, visual briefs, and pre-publication checks; no publishing.
 version: 1.0.0
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
 - 帮我把这份真实体验写成一篇小红书种草笔记。
 - 把这篇教程改成小红书风格，并给出标签和配图意图。
@@ -16,17 +16,17 @@ examples_en:
 - Adapt this tutorial into an XHS note with hashtags and a visual brief.
 - Review the hook, paragraphs, and unsupported claims in this note.
 metadata:
-  maintainer: codeteenager
-  homepage: https://github.com/codeteenager/jacob-skills
+  maintainer: Jacob
+  homepage: https://github.com/codeteenager/ai-opc-skills
   openclaw:
-    homepage: https://github.com/codeteenager/jacob-skills
+    homepage: https://github.com/codeteenager/ai-opc-skills
 ---
 
 # 小红书笔记正文写作（XHS Writer）
 
 ## 仓库适配与宿主边界
 
-- 由 Jiang Shuaijie（Jacob）维护，使用本仓库的技能衔接。
+- 由 Jacob 维护，使用本仓库的技能衔接。
 - 本技能仅产出文案或建议，不登录、不自动发布；无需 API 密钥或额外运行时。提问、文件读取和展示使用宿主实际可用的工具。
 - 仅在用户要求下一步时读取相应技能：标题用 `jacob-xhs-title`，正文用 `jacob-xhs-writer`，封面与内页图用 `jacob-xhs-images`。按宿主技能列表或实际安装路径定位，不假设安装目录相邻；缺少技能时说明，不冒充执行成功。
 - 配图交接只提供意图，不表示图片已生成。`jacob-xhs-images` 的方案确认和图片后端规则仍须遵守；单独安装本技能不要求安装配图技能。

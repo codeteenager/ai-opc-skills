@@ -1,5 +1,7 @@
 # ai-opc-skills
 
+项目仓库：[codeteenager/ai-opc-skills](https://github.com/codeteenager/ai-opc-skills)。
+
 ## Skills
 
 | Skill | 功能 |
@@ -13,7 +15,7 @@
 | [jacob-xhs-writer](skills/jacob-xhs-writer/SKILL.md) | 小红书笔记正文撰写与改写：7 种类型、开头、标签、配图意图及发布前自检（不发布） |
 | [jacob-xhs-title](skills/jacob-xhs-title/SKILL.md) | 小红书标题生成与优化：15 种方法、候选评分、风险标注、用途推荐及 A/B 测试建议 |
 
-`jacob-image-gen` 由 Jiang Shuaijie（Jacob，GitHub：`codeteenager`）维护。
+`jacob-image-gen` 由 Jacob 维护。
 使用 Bun 执行，无需安装 npm 依赖；按 skill 说明配置服务商密钥与偏好。
 
 ```bash
@@ -27,7 +29,7 @@ node --experimental-strip-types --test skills/jacob-image-gen/scripts/*.test.ts 
 
 `jacob-xhs-images` 负责内容分析、方案确认与逐页提示词，图片由独立的 `jacob-image-gen` 生成；安装时需同时提供生成 skill 和相应服务商配置。默认输出到项目的 `image-cards/`。
 
-`jacob-xhs-writer` 和 `jacob-xhs-title` 由 Jiang Shuaijie（Jacob，GitHub：`codeteenager`）维护。可独立使用，也可按用户请求衔接正文 → 标题 → `jacob-xhs-images`；不自动生成图片或发布笔记。
+`jacob-xhs-writer` 和 `jacob-xhs-title` 由 Jacob 维护。可独立使用，也可按用户请求衔接正文 → 标题 → `jacob-xhs-images`；不自动生成图片或发布笔记。
 
 ## WorkBuddy
 

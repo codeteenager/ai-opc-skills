@@ -158,16 +158,16 @@ test('authenticated toolbar profile without userName requires current-navigation
   page.navigationBaseline = new Set(['previous-account']);
   page.responsesSince = async (baseline, filter) => {
     assert.deepEqual([...baseline], ['previous-account']);
-    const valid = new Response('current', {method:'GET',status:200,url:'https://bizapi.csdn.net/blog-console-api/v1/user/info',responseBody:'{"code":200,"data":{"username":"codeteenager"}}'});
+    const valid = new Response('current', {method:'GET',status:200,url:'https://bizapi.csdn.net/blog-console-api/v1/user/info',responseBody:'{"code":200,"data":{"username":"Jacob"}}'});
     assert.equal(filter!(valid), true);
     assert.equal(filter!(new Response('spoof', {method:'GET',url:'https://bizapi.csdn.net.evil.test/blog-console-api/v1/user/info'})), false);
     assert.equal(filter!(new Response('admin', {method:'GET',url:'https://bizapi.csdn.net/blog-console-api/v1/user/info?muser=other'})), false);
     return [valid];
   };
-  assert.deepEqual(await inspectLogin(page), {status:'authenticated',userId:'codeteenager'});
+  assert.deepEqual(await inspectLogin(page), {status:'authenticated',userId:'Jacob'});
   page.responsesSince = async () => [];
   assert.equal((await inspectLogin(page)).status, 'unknown');
 });
 test('account identity is not inferred from nickName or stale responses without a navigation baseline', async () => {
-  assert.equal((await inspectLogin(probe({code:200,data:{nickName:'codeteenager'}}))).status, 'unknown');
+  assert.equal((await inspectLogin(probe({code:200,data:{nickName:'Jacob'}}))).status, 'unknown');
 });

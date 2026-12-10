@@ -6,7 +6,7 @@ description: 使用无头 agent-browser 将本地 Markdown 文章和正文图片
 description_zh: "将 Markdown 和正文图片保存为 CSDN 草稿，支持扫码登录和独立会话核验，不正式发布。"
 description_en: "Save Markdown and body images as CSDN drafts with QR login and independent readback verification; no public publishing."
 version: "1.0.0"
-author: "Jiang Shuaijie (Jacob)"
+author: "Jacob"
 examples_zh:
   - "把这篇 Markdown 文章和图片保存到 CSDN 草稿箱，不正式发布。"
   - "检查 CSDN 是否登录，未登录时给我二维码并保存登录态。"
@@ -19,7 +19,7 @@ examples_en:
 
 # Jacob Post to CSDN
 
-由 Jiang Shuaijie（Jacob，GitHub：`codeteenager`）维护。
+由 Jacob 维护。
 
 ## 工作流程
 
