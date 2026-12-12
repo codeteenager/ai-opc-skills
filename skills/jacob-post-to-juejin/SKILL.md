@@ -1,11 +1,11 @@
 ---
 name: jacob-post-to-juejin
-display_name: "Jacob 掘金草稿助手"
-display_name_en: "Jacob Juejin Draft Assistant"
+display_name: "掘金发布助手"
+display_name_en: "Juejin Publishing Assistant"
 description: 使用 agent-browser 无头浏览器将本地 Markdown 和图片保存到掘金草稿箱，检查登录、展示真实扫码二维码并保存已验证的登录态，通过独立 session 读回核对标题与正文。不正式发布或采集运营数据。
 description_zh: "将 Markdown 和正文图片保存为掘金草稿，支持扫码登录和独立会话核验，不正式发布。"
 description_en: "Save Markdown and body images as Juejin drafts with QR login and independent readback verification; no public publishing."
-version: "1.0.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "把这篇 Markdown 文章和图片保存到掘金草稿箱，不正式发布。"
@@ -17,7 +17,7 @@ examples_en:
   - "Preview this Juejin article offline without creating a draft."
 ---
 
-# Jacob Post to 掘金
+# 掘金发布助手
 
 由 Jacob 维护。仅保存草稿，用户说“发布”时先说明不会公开发布；`--publish` 被拒绝。
 

@@ -1,11 +1,11 @@
 ---
 name: jacob-post-to-csdn
-display_name: "Jacob CSDN 草稿助手"
-display_name_en: "Jacob CSDN Draft Assistant"
+display_name: "CSDN 发布助手"
+display_name_en: "CSDN Publishing Assistant"
 description: 使用无头 agent-browser 将本地 Markdown 文章和正文图片保存到 CSDN 草稿箱，支持二维码登录、登录态复用及独立会话读回核验。用于发布到 CSDN 或准备 CSDN 文章草稿；仅保存草稿，不正式发布或采集运营数据。
 description_zh: "将 Markdown 和正文图片保存为 CSDN 草稿，支持扫码登录和独立会话核验，不正式发布。"
 description_en: "Save Markdown and body images as CSDN drafts with QR login and independent readback verification; no public publishing."
-version: "1.0.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "把这篇 Markdown 文章和图片保存到 CSDN 草稿箱，不正式发布。"
@@ -17,7 +17,7 @@ examples_en:
   - "Preview this article's title, images, and metadata warnings offline."
 ---
 
-# Jacob Post to CSDN
+# CSDN 发布助手
 
 由 Jacob 维护。
 

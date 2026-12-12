@@ -1,11 +1,11 @@
 ---
 name: jacob-post-to-jike
-display_name: "Jacob 即刻发布助手"
-display_name_en: "Jacob Jike Publisher"
+display_name: "即刻发布助手"
+display_name_en: "Jike Publisher"
 description: 使用浏览器发布即刻（Jike）文字动态，支持用户提供的 Emoji、换行、链接和话题。用户要求“发到即刻”“即刻发帖”“post to jike”时使用。不用于公众号发布或自动生成帖子。
 description_zh: "通过可用浏览器工具发布用户确认的即刻文字动态，保留原文并核验发布结果。"
 description_en: "Publish user-approved text posts to Jike through an available browser tool, preserving the text and verifying the result."
-version: "1.0.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "把这段已确认的文字原样发到我的即刻账号。"
@@ -21,7 +21,7 @@ metadata:
   homepage: https://github.com/codeteenager/ai-opc-skills
 ---
 
-# Jacob Post to Jike
+# 即刻发布助手
 
 通过当前可用的浏览器工具，在用户登录的即刻账号中发布用户明确授权的文字动态。本 skill 不依赖专用托管浏览器 Profile、API 密钥或独立发帖脚本。
 

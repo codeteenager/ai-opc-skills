@@ -1,11 +1,11 @@
 ---
 name: jacob-post-to-wechat
-display_name: "Jacob 公众号草稿助手"
-display_name_en: "Jacob WeChat Official Account Draft Assistant"
+display_name: "公众号发布助手"
+display_name_en: "WeChat Official Account Publishing Assistant"
 description: Posts content to WeChat Official Account (微信公众号) via API or Chrome CDP. Uses supplied literal text or existing HTML directly, without Markdown rendering, themes, or citation rewriting. Supports articles (文章) and image-text posts (贴图) with multiple images. Use when user mentions "发布公众号", "post to wechat", "微信公众号", or "贴图/图文/文章".
 description_zh: "通过 API 或 Chrome CDP 将原文、现有 HTML 和图片保存为公众号草稿，不排版或正式群发。"
 description_en: "Save supplied text, existing HTML, and images as WeChat Official Account drafts through API or Chrome CDP, without Markdown rendering or group sending."
-version: "1.0.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "通过 API 将这段原文和指定封面保存为公众号草稿。"
@@ -26,7 +26,7 @@ metadata:
         - npx
 ---
 
-# Jacob Post to WeChat Official Account
+# 公众号发布助手
 
 Save supplied content to the Official Account draft box via local API or Chrome CDP. This skill does not group-send or formally publish a draft.
 

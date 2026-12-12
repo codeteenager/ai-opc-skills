@@ -42,6 +42,33 @@ class WorkBuddySkillsTests(unittest.TestCase):
                     if field in metadata:
                         self.assertEqual(metadata[field], "Jacob")
 
+    def test_csdn_package_uses_requested_market_display_names(self):
+        skill = ROOT / "skills" / "jacob-post-to-csdn"
+        destination = package_skill(skill, self.root / "csdn-output")
+        with zipfile.ZipFile(destination) as archive:
+            content = archive.read(f"{skill.name}/SKILL.md").decode("utf-8")
+            data = yaml.safe_load(content.split("---", 2)[1])
+            self.assertEqual(data["display_name"], "CSDN 发布助手")
+            self.assertEqual(data["display_name_en"], "CSDN Publishing Assistant")
+            self.assertEqual(data["name"], "jacob-post-to-csdn")
+            self.assertEqual(data["author"], "Jacob")
+
+    def test_all_packages_use_unbranded_non_draft_display_names(self):
+        for source in (ROOT / "skills").glob("*/SKILL.md"):
+            skill = source.parent
+            with self.subTest(skill=skill.name):
+                expected = validate_skill(skill)
+                destination = package_skill(skill, self.root / "market-output")
+                with zipfile.ZipFile(destination) as archive:
+                    self.assertIsNone(archive.testzip())
+                    content = archive.read(f"{skill.name}/SKILL.md").decode("utf-8")
+                    data = yaml.safe_load(content.split("---", 2)[1])
+                    for field in ("display_name", "display_name_en"):
+                        self.assertEqual(data[field], expected[field])
+                        self.assertNotRegex(data[field], r"(?i)Jacob|草稿|draft")
+                    self.assertEqual(data["name"], skill.name)
+                    self.assertEqual(data["author"], "Jacob")
+
     def test_xhs_presets_resolve_to_bundled_styles_layouts_and_palettes(self):
         skill = ROOT / "skills" / "jacob-xhs-images"
         refs = skill / "references"

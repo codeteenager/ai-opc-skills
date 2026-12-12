@@ -1,11 +1,11 @@
 ---
 name: jacob-xhs-images
-display_name: "Jacob 小红书图文卡片"
-display_name_en: "Jacob Image Card Series"
+display_name: "小红书图文卡片"
+display_name_en: "Image Card Series"
 description: 将文章、笔记或产品介绍拆分成 1–10 张小红书风格的图片卡片，支持多种视觉风格、布局、配色、参考图和逐页修改。用户要求“小红书图片”“种草图文”“知识卡片”“微信贴图”或社交媒体信息图系列时使用；仅生成图片，不登录或发布内容。
 description_zh: "将内容转为小红书图文卡片系列，提供 12 种风格、8 种布局、3 种配色及方案确认。"
 description_en: "Turn content into social infographic cards with 12 styles, 8 layouts, 3 palettes, and plan confirmation."
-version: "1.0.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "将这篇文章做成 5 张小红书知识卡片，使用 notion 风格。"
@@ -22,7 +22,7 @@ metadata:
     homepage: https://github.com/codeteenager/ai-opc-skills
 ---
 
-# Jacob 小红书图文卡片
+# 小红书图文卡片
 
 分析内容 → 确认方案 → 保存逐页提示词 → 调用图片生成能力 → 展示结果。
 默认对接独立的 `jacob-image-gen` skill；本 skill 不包含生成 API 适配器或发布功能。

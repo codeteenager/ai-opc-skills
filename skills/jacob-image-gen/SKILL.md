@@ -1,11 +1,11 @@
 ---
 name: jacob-image-gen
-display_name: "Jacob 图片生成"
-display_name_en: "Jacob Image Generation"
+display_name: "图片生成"
+display_name_en: "Image Generation"
 description: 通过图片 API 生成或编辑图片，支持文字提示词、参考图、模型选择、比例、尺寸和质量设置。用户要求“生成图片”“画图”“根据参考图修改图片”时使用；不处理文章大纲、任务编排或内容发布。
 description_zh: "通过图片 API 生成或编辑单张图片，支持多服务商、参考图及尺寸设置。"
 description_en: "Generate or edit one image through image APIs, with multiple providers, reference images, and size controls."
-version: "1.0.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "生成一张 16:9 的极简咖啡海报，保存到当前项目。"
@@ -27,7 +27,7 @@ metadata:
         - npx
 ---
 
-# Jacob Image Generation
+# 图片生成
 
 接收图片需求，确定提示词和参数，调用服务商 API，保存并展示生成结果。
 每次脚本调用只请求一张图片。服务商适配器独立内置，无需安装 npm SDK。
