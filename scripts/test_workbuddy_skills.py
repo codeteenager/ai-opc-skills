@@ -69,6 +69,20 @@ class WorkBuddySkillsTests(unittest.TestCase):
                     self.assertEqual(data["name"], skill.name)
                     self.assertEqual(data["author"], "Jacob")
 
+    def test_jike_package_bundles_agent_browser_workflow_without_runtime_data(self):
+        skill = ROOT / "skills" / "jacob-post-to-jike"
+        destination = package_skill(skill, self.root / "jike-output")
+        with zipfile.ZipFile(destination) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertEqual(set(archive.namelist()), {
+                f"{skill.name}/{file.as_posix()}" for file in source_files(skill)})
+            for file in ("scripts/agent-browser.ts", "scripts/post.ts", "scripts/ensure-login.ts",
+                         "scripts/verify-post.ts", "scripts/package-lock.json",
+                         "references/setup.md", "references/posting.md"):
+                self.assertIn(f"{skill.name}/{file}", archive.namelist())
+            self.assertFalse(any("node_modules" in name or name.endswith("storageState.json")
+                                 for name in archive.namelist()))
+
     def test_xhs_presets_resolve_to_bundled_styles_layouts_and_palettes(self):
         skill = ROOT / "skills" / "jacob-xhs-images"
         refs = skill / "references"

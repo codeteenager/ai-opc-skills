@@ -21,15 +21,17 @@
 | `jacob-post-to-juejin` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
 | `jacob-post-to-csdn` | Node.js 22+、npm 依赖、agent-browser CLI 及受控浏览器 | 默认无头，仅草稿；扫码及独立读回 |
 | `jacob-post-to-wechat` | Bun 和脚本依赖；API 密钥，或交互 Chrome/CDP；图片/HTML 粘贴需要剪贴板 | 原文/现有 HTML 入草稿，不重新排版或群发 |
-| `jacob-post-to-jike` | 宿主可用且已连接的真实浏览器控制工具 | 经授权发布原文，核验后才报告成功 |
+| `jacob-post-to-jike` | Node.js 22+、npm 依赖、agent-browser CLI 及受控 Chrome | 默认无头；App 扫码及账号确认；原文仅发送一次，新会话核验后才报告成功 |
 
-安装技能不会自动安装上述运行时，也不保证当前宿主已经连接浏览器。掘金和 CSDN 未登录时须保持同一脚本进程运行，及时读取 `qr-ready` 并展示有效二维码；宿主必须支持长任务/后台进程与图片或附件展示。仅有一次阻塞 Bash 调用而无法在等待期间展示二维码，不满足首次登录条件。
+安装技能不会自动安装上述运行时，也不保证当前宿主已经连接浏览器。掘金、CSDN 和即刻未登录时须保持同一脚本进程运行，及时读取 `qr-ready` 并展示有效二维码；宿主必须支持长任务/后台进程与图片或附件展示。仅有一次阻塞 Bash 调用而无法在等待期间展示二维码，不满足首次登录条件。
+
+即刻使用自带脚本和独立无头 agent-browser 会话，不依赖托管 Profile、浏览器扩展或 Playwright。即刻会真实发送动态，必须先由用户确认原文和网站账号 `username`，再使用 `--publish --account`；已有草稿、图片/视频附件或圈子不明时停止。结果未确认只读回同一动态 ID，不自动重发。登录时使用即刻 App 扫码。
 
 `jacob-xhs-images` 的 ZIP 不内嵌图片生成适配器，需在宿主中同时安装 `jacob-image-gen`，或由用户明确选择其他实际可用的生成后端。两个 skill 的安装目录不必相邻。默认先生成封面，再将封面作为后续页参考；模型不支持参考图时必须先确认替代方案。并行生成取决于宿主能力，不支持时串行。
 
 ## 校验和生成 ZIP
 
-`jacob-xhs-writer` 和 `jacob-xhs-title` 可各自独立安装；只有用户请求下一步时才衔接另一技能或 `jacob-xhs-images`。作者与维护者信息统一为 Jacob。
+`jacob-xhs-writer` 和 `jacob-xhs-title` 可各自独立安装；只有用户请求下一步时才衔接另一技能或 `jacob-xhs-images`。
 
 以下是仓库维护工具，不是已安装 skill 的额外运行依赖。使用 Python 3.10+：
 

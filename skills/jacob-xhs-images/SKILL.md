@@ -26,7 +26,6 @@ metadata:
 
 分析内容 → 确认方案 → 保存逐页提示词 → 调用图片生成能力 → 展示结果。
 默认对接独立的 `jacob-image-gen` skill；本 skill 不包含生成 API 适配器或发布功能。
-由 Jacob 维护。
 
 ## 宿主与图片后端
 

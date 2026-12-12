@@ -38,7 +38,7 @@ Save supplied content to the Official Account draft box via local API or Chrome 
 - Browser articles copy existing HTML as Chrome-rendered rich text and paste it through CDP into the checked body editor. This is browser rendering, not Markdown conversion. API uploads may replace image sources with WeChat-hosted URLs.
 - The API's article content field requires HTML: literal text is only escaped and line breaks encoded, without a Markdown renderer or decorative layout.
 - Images must be supplied explicitly (`--image`, `--images`, `--cover`) or already present in HTML. Markdown image syntax remains literal text.
-- Removed options: `--markdown`, `--theme`, `--color`, `--cite`, `--no-cite`. Old `default_theme` / `default_color` preferences are ignored.
+- Unsupported options: `--markdown`, `--theme`, `--color`, `--cite`, `--no-cite`. `default_theme` / `default_color` preferences are ignored.
 
 ## Runtime and Scripts
 
@@ -75,8 +75,8 @@ Load the first existing EXTEND.md, without merging files:
 
 Chrome profiles use the `jacob-skills` application directory. Override with
 `JACOB_CHROME_PROFILE_DIR`, `WECHAT_BROWSER_PROFILE_DIR`, or an explicit `--profile`.
-Existing credentials and preferences are not moved automatically; place them in
-the Jacob configuration paths before running this renamed skill.
+Credentials and preferences must be available at the configured paths; files are
+not moved automatically.
 
 If absent, read @references/config/first-time-setup.md. Do not ask about themes or colors.
 

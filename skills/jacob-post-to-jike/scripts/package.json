@@ -1,0 +1,21 @@
+{
+  "name": "jacob-post-to-jike-scripts",
+  "private": true,
+  "type": "module",
+  "author": "Jacob",
+  "homepage": "https://github.com/codeteenager/ai-opc-skills",
+  "scripts": {
+    "test": "tsx --test *.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "tsx --test native.browser.ts",
+    "post": "tsx post.ts",
+    "verify": "tsx verify-post.ts",
+    "check:env": "tsx check-environment.ts",
+    "auth:login": "tsx ensure-login.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.6.0",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

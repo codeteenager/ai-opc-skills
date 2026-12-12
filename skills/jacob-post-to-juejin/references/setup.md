@@ -20,7 +20,7 @@ node --import "$SKILL_DIR/scripts/node_modules/tsx/dist/loader.mjs" "$SKILL_DIR/
 
 本流程和旧版一样加载显式/自动发现的登录态，创建独立受控浏览器，不自动接管日常 Chrome，不扫描 CDP。每次使用唯一 session，结束时只关闭自己的 session。Cookie/状态文件先规范化到权限 600 的临时文件，通过 `--state` 加载，关闭后清理；不在命令参数或日志中输出凭证内容。
 
-受控浏览器保持 1440×960 的视口，通过 Chrome 语言参数与 `TZ=Asia/Shanghai` 启动。CLI 不提供原 Playwright 的 context locale/timezoneId 参数；这不是相同的时区/语言仿真机制，当前草稿逻辑不依赖日期或本地化字符串的精确仿真。
+受控浏览器保持 1440×960 的视口，通过 Chrome 语言参数与 `TZ=Asia/Shanghai` 启动。这些参数不提供完整的浏览器 locale/timezone 仿真；草稿流程不依赖日期或本地化字符串的精确仿真。
 
 ## 登录态
 

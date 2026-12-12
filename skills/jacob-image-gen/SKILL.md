@@ -31,7 +31,6 @@ metadata:
 
 接收图片需求，确定提示词和参数，调用服务商 API，保存并展示生成结果。
 每次脚本调用只请求一张图片。服务商适配器独立内置，无需安装 npm SDK。
-由 Jacob 维护。
 
 ## 运行入口
 
@@ -64,7 +63,7 @@ bun "$SKILL_DIR/scripts/main.ts" --prompt "保留同一个人物，只将背景�
 没有偏好文件也可以使用明确的 CLI 参数和环境变量运行；需要保存默认设置时读取 @references/config/first-time-setup.md，不要求重复设置。
 
 密钥来源：进程环境变量 > `<cwd>/.jacob-skills/.env` > `$HOME/.jacob-skills/.env`。
-标准 API 密钥和接口变量不改名，不自动搬移上游配置，不输出密钥。
+使用标准 API 密钥和接口变量，不自动移动配置文件，不输出密钥。
 配置格式及各服务商凭证：@references/config/preferences-schema.md。
 
 模型优先级：`--model` > `default_model.[provider]` > 服务商模型环境变量 > 适配器内置默认值。Azure 的模型值使用实际部署名。
