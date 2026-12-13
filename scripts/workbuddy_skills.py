@@ -51,6 +51,14 @@ def source_files(skill: Path) -> list[Path]:
     return sorted(files)
 
 
+def validate_workbuddy_layout(skill: Path) -> None:
+    """The upload service permits skill-root/files or skill-root/directory/files."""
+    nested = [file for file in source_files(skill) if len(file.parts) > 2]
+    if nested:
+        paths = ", ".join(file.as_posix() for file in nested)
+        raise ValueError(f"{skill.name}: WorkBuddy allows only root/directory/file; nested paths: {paths}")
+
+
 def validate_skill(skill: Path) -> dict:
     source = skill / "SKILL.md"
     if not source.is_file() or source.is_symlink():
@@ -128,6 +136,8 @@ def package_skill(skill: Path, output: Path) -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--validate-only", action="store_true", help="Check definitions without writing ZIPs")
+    parser.add_argument("--check-layout", action="store_true",
+                        help="Also enforce the upload service's root/directory/file layout")
     parser.add_argument("--skill", action="append", help="Select a skill by name; repeatable, default: all")
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "workbuddy")
     args = parser.parse_args()
@@ -142,6 +152,8 @@ def main() -> None:
         for skill in skills:
             validate_skill(skill)
             source_files(skill)
+            if args.check_layout:
+                validate_workbuddy_layout(skill)
         for skill in skills:
             if args.validate_only:
                 print(f"[OK] {skill.name}")

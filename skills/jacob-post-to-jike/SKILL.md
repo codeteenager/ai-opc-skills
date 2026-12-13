@@ -5,7 +5,7 @@ display_name_en: "Jike Publisher"
 description: 使用无头 agent-browser 将用户确认的原文发布到即刻，支持 App 扫码登录、登录态复用和新会话读回核验。用户要求“发到即刻”“即刻发帖”“post to jike”或核验已发送动态时使用；仅文字动态，不代写、不选择圈子、不自动重发。
 description_zh: "通过 agent-browser 独立无头会话发布已确认的即刻原文，支持扫码登录、账号核对和新会话读回。"
 description_en: "Publish approved Jike text through headless agent-browser with QR login, account checks, and fresh-session verification."
-version: "1.1.0"
+version: "1.0.1"
 author: "Jacob"
 examples_zh:
   - "把这段已确认的文字原样发到我的即刻账号。"

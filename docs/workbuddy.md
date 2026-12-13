@@ -59,4 +59,17 @@ python3 scripts/workbuddy_skills.py --skill jacob-image-gen --output dist/workbu
 
 工具检查必填字段、目录名、引用和脚本路径，拒绝覆盖已有 ZIP，排除 `node_modules`、本地偏好、`.env`、登录态、缓存和常见凭证文件，保留依赖清单、锁文件、源码与 LICENSE。`dist/` 不提交 Git。打包前仍应确认源代码和资源中没有手工嵌入密钥。
 
+### 上传目录层级
+
+上传服务仅支持 `技能根目录/二级目录/文件`，例如 `jacob-post-to-wechat/scripts/chrome-cdp.ts`；不能包含 `scripts/lib/` 或 `references/config/` 等嵌套目录。元数据校验通过不代表目录层级符合上传要求。
+
+上传前使用 `--check-layout` 检查选定技能；可与打包一起执行，发现嵌套文件时会在生成 ZIP 前停止：
+
+```bash
+python3 scripts/workbuddy_skills.py --skill jacob-post-to-wechat --validate-only --check-layout
+python3 scripts/workbuddy_skills.py --skill jacob-post-to-wechat --check-layout --output dist/workbuddy/new-release
+```
+
+公众号技能已采用两级目录布局；`jacob-image-gen` 和 `jacob-xhs-images` 仍有嵌套资源，需要调整后才能满足该上传限制，不能将原有 ZIP 视为可直接上传。
+
 生成 ZIP 不代表已提交市场或通过平台审核。按照官方开放平台流程选择对应 ZIP，补充合作方信息并提交；本仓库工具不会登录 WorkBuddy、上传或发布技能。导入后还需要在实际 WorkBuddy 环境验证依赖安装、图片展示、扫码等待和浏览器权限。

@@ -5,7 +5,7 @@ display_name_en: "WeChat Official Account Publishing Assistant"
 description: Posts content to WeChat Official Account (微信公众号) via API or Chrome CDP. Uses supplied literal text or existing HTML directly, without Markdown rendering, themes, or citation rewriting. Supports articles (文章) and image-text posts (贴图) with multiple images. Use when user mentions "发布公众号", "post to wechat", "微信公众号", or "贴图/图文/文章".
 description_zh: "通过 API 或 Chrome CDP 将原文、现有 HTML 和图片保存为公众号草稿，不排版或正式群发。"
 description_en: "Save supplied text, existing HTML, and images as WeChat Official Account drafts through API or Chrome CDP, without Markdown rendering or group sending."
-version: "1.0.1"
+version: "1.0.0"
 author: "Jacob"
 examples_zh:
   - "通过 API 将这段原文和指定封面保存为公众号草稿。"
@@ -53,7 +53,7 @@ SKILL_DIR="/absolute/path/to/jacob-post-to-wechat" # Replace with the installed 
 
 API mode needs credentials and network access. Browser mode additionally needs an interactive Chrome session; HTML/image pasting needs system clipboard support. A Bash tool alone does not satisfy these conditions. Do not silently change methods or report success when the host cannot run the required mode.
 
-Chrome CDP utilities are bundled as source in `scripts/lib/chrome-cdp/index.ts` and imported locally. No `baoyu-chrome-cdp` npm package or sibling directory is required. The bundled upstream code retains its MIT license.
+Chrome CDP utilities are bundled in `scripts/chrome-cdp.ts` and imported locally. The MIT license is included in `scripts/chrome-cdp-LICENSE`.
 
 | Script | Purpose |
 |--------|---------|
@@ -78,7 +78,7 @@ Chrome profiles use the `jacob-skills` application directory. Override with
 Credentials and preferences must be available at the configured paths; files are
 not moved automatically.
 
-If absent, read @references/config/first-time-setup.md. Do not ask about themes or colors.
+If absent, read @references/first-time-setup.md. Do not ask about themes or colors.
 
 ```md
 default_publish_method: browser

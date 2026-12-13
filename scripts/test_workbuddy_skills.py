@@ -6,7 +6,7 @@ import zipfile
 
 import yaml
 
-from workbuddy_skills import REQUIRED, ROOT, package_skill, source_files, validate_skill
+from workbuddy_skills import REQUIRED, ROOT, package_skill, source_files, validate_skill, validate_workbuddy_layout
 
 
 class WorkBuddySkillsTests(unittest.TestCase):
@@ -31,6 +31,35 @@ class WorkBuddySkillsTests(unittest.TestCase):
             with self.subTest(skill=source.parent.name):
                 validate_skill(source.parent)
                 self.assertIn(Path("SKILL.md"), source_files(source.parent))
+
+    def test_workbuddy_layout_rejects_nested_resources_but_ignores_runtime_data(self):
+        file = self.skill / "scripts" / "lib" / "helper.ts"
+        file.parent.mkdir(parents=True)
+        file.write_text("export const value = 1;")
+        with self.assertRaises(ValueError):
+            validate_workbuddy_layout(self.skill)
+        file.unlink()
+        runtime = self.skill / "scripts" / "node_modules" / "dependency" / "index.js"
+        runtime.parent.mkdir(parents=True)
+        runtime.write_text("ignored")
+        validate_workbuddy_layout(self.skill)
+
+    def test_wechat_zip_has_upload_compatible_layout_and_resolvable_local_imports(self):
+        skill = ROOT / "skills" / "jacob-post-to-wechat"
+        validate_workbuddy_layout(skill)
+        destination = package_skill(skill, self.root / "wechat-output")
+        with zipfile.ZipFile(destination) as archive:
+            self.assertIsNone(archive.testzip())
+            names = set(archive.namelist())
+            self.assertTrue(all(len(Path(name).parts) <= 3 for name in names))
+            self.assertIn(f"{skill.name}/references/first-time-setup.md", names)
+            self.assertIn(f"{skill.name}/scripts/chrome-cdp-LICENSE", names)
+            for name in names:
+                if not name.endswith(".ts"):
+                    continue
+                content = archive.read(name).decode("utf-8")
+                for imported in re.findall(r"(?:from\\s*|import\\s*)['\"](\\.[^'\"]+)['\"]", content):
+                    self.assertIn((Path(name).parent / imported).as_posix(), names)
 
     def test_all_project_skills_use_jacob_identity(self):
         for source in (ROOT / "skills").glob("*/SKILL.md"):

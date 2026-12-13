@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { getAccountProfileDir, getDefaultProfileDir } from "./cdp.ts";
+import { resolveSharedChromeProfileDir } from "./chrome-cdp.ts";
 
 function useProfiles(t: TestContext, jacob?: string, wechat?: string): void {
   const keys = ["JACOB_CHROME_PROFILE_DIR", "WECHAT_BROWSER_PROFILE_DIR"] as const;
@@ -22,6 +23,12 @@ function useProfiles(t: TestContext, jacob?: string, wechat?: string): void {
 test("default Chrome profile uses the Jacob application namespace", (t) => {
   useProfiles(t);
   const profile = getDefaultProfileDir();
+  assert.equal(path.basename(profile), "chrome-profile");
+  assert.equal(path.basename(path.dirname(profile)), "jacob-skills");
+});
+
+test("bundled Chrome helper defaults to the same application namespace", () => {
+  const profile = resolveSharedChromeProfileDir();
   assert.equal(path.basename(profile), "chrome-profile");
   assert.equal(path.basename(path.dirname(profile)), "jacob-skills");
 });

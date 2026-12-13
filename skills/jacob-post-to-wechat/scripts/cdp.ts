@@ -12,7 +12,7 @@ import {
   sleep,
   waitForChromeDebugPort,
   type PlatformCandidates,
-} from './lib/chrome-cdp/index.ts';
+} from './chrome-cdp.ts';
 
 export { CdpConnection, sleep, waitForChromeDebugPort };
 
